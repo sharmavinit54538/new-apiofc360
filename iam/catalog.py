@@ -1,0 +1,146 @@
+from __future__ import annotations
+
+# 20 Human Roles + 8 AI Agent Role Templates = 28 Predefined Roles
+PREDEFINED_ROLES: tuple[dict, ...] = (
+    # Category A — Organization Administration (11)
+    {"code": "ORG_OWNER", "name": "Organization Owner", "category": "org_admin", "is_protected": True, "is_ai_agent": False},
+    {"code": "AI_ADMIN", "name": "AI & Automation Admin", "category": "org_admin", "is_protected": False, "is_ai_agent": False},
+    {"code": "COMPLIANCE_OFFICER", "name": "Security & Compliance Officer", "category": "org_admin", "is_protected": False, "is_ai_agent": False},
+    {"code": "HRBP", "name": "HR Business Partner", "category": "org_admin", "is_protected": False, "is_ai_agent": False},
+    {"code": "ETHICS_OFFICER", "name": "Ethics & POSH Officer", "category": "org_admin", "is_protected": False, "is_ai_agent": False},
+    {"code": "LEGAL_ADMIN", "name": "Legal Admin", "category": "org_admin", "is_protected": False, "is_ai_agent": False},
+    {"code": "COMPENSATION_ADMIN", "name": "Compensation & Benefits Admin", "category": "org_admin", "is_protected": False, "is_ai_agent": False},
+    {"code": "FINANCE_CONTROLLER", "name": "Finance Controller", "category": "org_admin", "is_protected": False, "is_ai_agent": False},
+    {"code": "TAX_AUDITOR", "name": "Tax Auditor", "category": "org_admin", "is_protected": False, "is_ai_agent": False},
+    {"code": "IT_ADMIN", "name": "IT Admin", "category": "org_admin", "is_protected": False, "is_ai_agent": False},
+    {"code": "WORKPLACE_ADMIN", "name": "Workplace Admin", "category": "org_admin", "is_protected": False, "is_ai_agent": False},
+    # Category B — Internal Workforce (5)
+    {"code": "EXECUTIVE", "name": "Executive", "category": "workforce", "is_protected": False, "is_ai_agent": False},
+    {"code": "DEPARTMENT_HEAD", "name": "Department Head", "category": "workforce", "is_protected": False, "is_ai_agent": False},
+    {"code": "MANAGER", "name": "Manager", "category": "workforce", "is_protected": False, "is_ai_agent": False},
+    {"code": "INTERVIEWER", "name": "Interviewer", "category": "workforce", "is_protected": False, "is_ai_agent": False},
+    {"code": "EMPLOYEE", "name": "Employee", "category": "workforce", "is_protected": False, "is_ai_agent": False},
+    # Category C — External Portals (4)
+    {"code": "CANDIDATE", "name": "Candidate", "category": "external", "is_protected": False, "is_ai_agent": False},
+    {"code": "CONTRACTOR", "name": "Contractor", "category": "external", "is_protected": False, "is_ai_agent": False},
+    {"code": "VENDOR", "name": "Recruitment Vendor", "category": "external", "is_protected": False, "is_ai_agent": False},
+    {"code": "ALUMNI", "name": "Alumni", "category": "external", "is_protected": False, "is_ai_agent": False},
+    # Category D — Autonomous AI Agents (8)
+    {"code": "AGENT_RECRUITMENT", "name": "AI Recruitment Agent", "category": "ai_agent", "is_protected": False, "is_ai_agent": True},
+    {"code": "AGENT_ONBOARDING", "name": "AI Onboarding Agent", "category": "ai_agent", "is_protected": False, "is_ai_agent": True},
+    {"code": "AGENT_PAYROLL", "name": "AI Payroll Agent", "category": "ai_agent", "is_protected": False, "is_ai_agent": True},
+    {"code": "AGENT_PEOPLE_OPS", "name": "AI People Ops Agent", "category": "ai_agent", "is_protected": False, "is_ai_agent": True},
+    {"code": "AGENT_PERFORMANCE", "name": "AI Performance Agent", "category": "ai_agent", "is_protected": False, "is_ai_agent": True},
+    {"code": "AGENT_LEARNING", "name": "AI Learning Agent", "category": "ai_agent", "is_protected": False, "is_ai_agent": True},
+    {"code": "AGENT_COMPLIANCE", "name": "AI Compliance Agent", "category": "ai_agent", "is_protected": False, "is_ai_agent": True},
+    {"code": "AGENT_OFFBOARDING", "name": "AI Offboarding Agent", "category": "ai_agent", "is_protected": False, "is_ai_agent": True},
+)
+
+MFA_REQUIRED_ROLES = frozenset({
+    "ORG_OWNER",
+    "FINANCE_CONTROLLER",
+    "COMPENSATION_ADMIN",
+    "COMPLIANCE_OFFICER",
+    "TAX_AUDITOR",
+    "IT_ADMIN",
+})
+
+PERMISSIONS_CATALOG: tuple[tuple[str, str, str, bool], ...] = (
+    # (code, module, description, is_protected)
+    ("organization:read", "iam", "Read organization profile", False),
+    ("organization:update", "iam", "Update organization profile", True),
+    ("organization:security:manage", "iam", "Manage organization security policies", True),
+    ("organization:transfer_ownership", "iam", "Transfer organization ownership", True),
+    ("users:create", "iam", "Create users", True),
+    ("users:read", "iam", "Read users", False),
+    ("users:update", "iam", "Update users", True),
+    ("users:deactivate", "iam", "Deactivate or suspend users", True),
+    ("users:invite", "iam", "Invite users", True),
+    ("roles:create", "iam", "Create custom roles", True),
+    ("roles:read", "iam", "Read roles", False),
+    ("roles:update", "iam", "Update custom roles", True),
+    ("roles:delete", "iam", "Delete custom roles", True),
+    ("roles:assign", "iam", "Assign or remove roles", True),
+    ("permissions:manage", "iam", "Manage role permissions", True),
+    ("agents:manage", "iam", "Manage AI agents and service accounts", True),
+    ("api_keys:manage", "iam", "Manage API keys", True),
+    ("sessions:revoke", "iam", "Revoke user sessions", True),
+    ("audit:read", "iam", "Read audit logs and security events", False),
+    # Payroll permissions (integrated with Phase 2 payroll)
+    ("payroll:entity:create", "payroll", "Create legal entities", False),
+    ("payroll:entity:read", "payroll", "Read legal entities", False),
+    ("payroll:create", "payroll", "Create payroll runs", False),
+    ("payroll:calculate", "payroll", "Compute payroll previews and simulations", False),
+    ("payroll:review", "payroll", "Validate and review payroll runs", False),
+    ("payroll:approve", "payroll", "Approve payroll runs", False),
+    ("payroll:lock", "payroll", "Lock payroll runs", False),
+    ("payroll:payment:approve", "payroll", "Approve payroll payments", False),
+    ("payroll:reconcile", "payroll", "Reconcile payroll journals", False),
+    ("payroll:payslip:read:self", "payroll", "Read own payslips", False),
+    ("payroll:payslip:read:authorized", "payroll", "Read authorized employee payslips", False),
+    ("payroll:statutory:read", "payroll", "Read statutory payroll reports", False),
+)
+
+ALL_PERMISSION_CODES = frozenset(p[0] for p in PERMISSIONS_CATALOG)
+PROTECTED_PERMISSION_CODES = frozenset(p[0] for p in PERMISSIONS_CATALOG if p[3])
+
+DEFAULT_ROLE_PERMISSIONS: dict[str, tuple[str, ...]] = {
+    "ORG_OWNER": tuple(p[0] for p in PERMISSIONS_CATALOG),
+    "AI_ADMIN": ("organization:read", "roles:read", "agents:manage", "audit:read"),
+    "COMPLIANCE_OFFICER": (
+        "organization:read",
+        "users:read",
+        "roles:read",
+        "audit:read",
+        "payroll:entity:read",
+        "payroll:statutory:read",
+        "payroll:reconcile",
+    ),
+    "HRBP": (
+        "organization:read",
+        "users:read",
+        "payroll:entity:read",
+        "payroll:payslip:read:authorized",
+    ),
+    "ETHICS_OFFICER": ("organization:read", "audit:read"),
+    "LEGAL_ADMIN": ("organization:read", "payroll:entity:read", "payroll:statutory:read"),
+    "COMPENSATION_ADMIN": (
+        "organization:read",
+        "payroll:entity:create",
+        "payroll:entity:read",
+        "payroll:create",
+        "payroll:calculate",
+        "payroll:payslip:read:authorized",
+    ),
+    "FINANCE_CONTROLLER": (
+        "organization:read",
+        "payroll:entity:read",
+        "payroll:review",
+        "payroll:approve",
+        "payroll:lock",
+        "payroll:payment:approve",
+        "payroll:reconcile",
+        "payroll:statutory:read",
+    ),
+    "TAX_AUDITOR": ("organization:read", "payroll:entity:read", "payroll:statutory:read", "payroll:reconcile", "audit:read"),
+    "IT_ADMIN": ("organization:read", "users:read", "sessions:revoke", "api_keys:manage", "audit:read"),
+    "WORKPLACE_ADMIN": ("organization:read",),
+    "EXECUTIVE": ("organization:read", "payroll:entity:read", "payroll:reconcile"),
+    "DEPARTMENT_HEAD": ("organization:read", "payroll:entity:read"),
+    "MANAGER": ("organization:read", "payroll:payslip:read:self"),
+    "INTERVIEWER": ("organization:read",),
+    "EMPLOYEE": ("organization:read", "payroll:payslip:read:self"),
+    "CANDIDATE": (),
+    "CONTRACTOR": ("payroll:payslip:read:self",),
+    "VENDOR": (),
+    "ALUMNI": ("payroll:payslip:read:self",),
+    # AI Agents: default-deny for unrelated modules; narrow scoped assistance for AGENT_PAYROLL
+    "AGENT_RECRUITMENT": (),
+    "AGENT_ONBOARDING": (),
+    "AGENT_PAYROLL": ("payroll:calculate", "payroll:entity:read"),
+    "AGENT_PEOPLE_OPS": (),
+    "AGENT_PERFORMANCE": (),
+    "AGENT_LEARNING": (),
+    "AGENT_COMPLIANCE": ("audit:read",),
+    "AGENT_OFFBOARDING": (),
+}

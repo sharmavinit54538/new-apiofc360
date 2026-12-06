@@ -1,8 +1,12 @@
 from datetime import date
 from decimal import Decimal
 from typing import Annotated
-from fastapi import FastAPI, Depends, HTTPException, Header, Response
+from fastapi import FastAPI, Depends, HTTPException, Header, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
+from iam.config import get_iam_settings
+from iam.router import router as iam_router
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 from pydantic import Field
@@ -17,7 +21,28 @@ from payroll.accounting import journal_preview
 from payroll.documents import payslip_preview
 from uuid import UUID
 
-app=FastAPI(title='OFC360 Phase 2 Payroll (preview only)',version='0.2.0')
+app=FastAPI(title='OFC360 Phase 2 Payroll & Enterprise IAM',version='0.2.0')
+_iam_cfg = get_iam_settings()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=list(_iam_cfg.cors_allowed_origins),
+    allow_credentials=True,
+    allow_methods=['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allow_headers=['Authorization', 'Content-Type', 'X-API-Key', 'X-CSRF-Token', 'Idempotency-Key'],
+)
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(_iam_cfg.trusted_hosts))
+
+@app.middleware('http')
+async def security_headers_middleware(request: Request, call_next):
+    response = await call_next(request)
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    response.headers['X-Frame-Options'] = 'DENY'
+    response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
+    if _iam_cfg.enforce_https:
+        response.headers['Strict-Transport-Security'] = 'max-age=63072000; includeSubDomains; preload'
+    return response
+
+app.include_router(iam_router)
 P='/api/p2/payroll'
 def financial_json(value):
     if isinstance(value,Decimal): return str(value)

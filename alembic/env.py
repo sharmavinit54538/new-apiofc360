@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy import pool
 from payroll.config import database_url
 from payroll.models import Base
+import iam.models  # noqa: F401 - register IAM tables on Base.metadata
 
 def run(connection):
     context.configure(connection=connection,target_metadata=Base.metadata,compare_type=True)
