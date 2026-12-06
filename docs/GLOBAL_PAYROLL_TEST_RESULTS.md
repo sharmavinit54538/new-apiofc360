@@ -1,0 +1,5 @@
+# Test results
+
+Actual pytest log: `test-output.txt`. 74 passed, 2 skipped: disposable PostgreSQL integration tests not configured. Includes deterministic arithmetic, 500 seeded invariant cases, currency precision, invalid input, dependency cycles, UK NI boundary and scope rejection, FX, settlement, accounting, PDF signature, payment batch reconciliation, JWT and scoped access checks, API preview, transition and snapshot guard logic, OpenAPI, registry. Python compileall and Alembic offline SQL generation completed. No test database, Docker, asyncpg, Redis or Celery were available in the authoring environment. Worker execution, online migration, concurrency/idempotency under actual DB transactions, cross-tenant DB enforcement, external payment and filing, disaster recovery, and independently verified country golden calculations are not established. No production tests or employee data used.
+
+Additional v0.2.0 tests cover simulation lifecycle, separate reviewer, stale version, tamper rejection, calendar boundaries, loans and US FICA. The added PostgreSQL simulation integration test was skipped.

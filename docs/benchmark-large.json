@@ -1,0 +1,28 @@
+{
+  "scope": "single-process pure preview calculation, synthetic 4 component lines; no statutory engine or persistence",
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "logical_cpu_count": 5,
+  "peak_rss_kib_linux": 149648,
+  "workers": 1,
+  "measurements": [
+    {
+      "employees": 500000,
+      "elapsed_seconds": 16.179542,
+      "throughput_per_sec": 30903.22,
+      "p50_ms": 0.027461,
+      "p95_ms": 0.045529,
+      "p99_ms": 0.081563,
+      "failures": 0
+    },
+    {
+      "employees": 1000000,
+      "elapsed_seconds": 32.121603,
+      "throughput_per_sec": 31131.7,
+      "p50_ms": 0.027532,
+      "p95_ms": 0.043345,
+      "p99_ms": 0.074693,
+      "failures": 0
+    }
+  ]
+}

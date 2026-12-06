@@ -1,0 +1,3 @@
+# Compliance report
+
+All countries blocked from live payroll. GB and US have narrow reference contribution drafts; no completed national rule pack, no independent legal review or statutory filing acknowledgement. 247 other ISO entries lack rules. Generic arithmetic, draft formulas, settlement amounts and reconciliation evidence must not be treated as compliant pay calculations or verified payment evidence. Missing: tax residency, employer registrations, persistent YTD, minimum wages, deduction legality, annual filings, cross-border, international privacy, localization, regulator change process, official source inventory, statutory golden testing and qualified approval. No certification or regulated payment capability claimed.

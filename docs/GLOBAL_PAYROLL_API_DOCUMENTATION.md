@@ -1,0 +1,7 @@
+# API documentation
+
+OpenAPI snapshot: `openapi.json`. Local `/docs` supplies interactive OpenAPI. Public liveness/readiness, country registry/readiness, currency registry; all financial preview operations require a trusted JWT with `payroll_operator` and scopes. `preview:compute` for pure calculations; generic employment payroll additionally requires employment reference membership. `entity:create` for entity creation; `entity:read` for entity retrieval; `preview:write` for create/validate/calculate/blocked approval; `preview:read` for stored record/journal/PDF access. Entity and employment allowlists and tenant filtering apply to stored runs. Input money values must be decimal strings or integers; output monetary values are strings. Idempotency-Key required for run creation. HTTP 401 invalid/missing token (503 when issuer config absent), 403 access denial, 404 missing tenant-scoped object, 409 invalid state/conflict/live approval blocked, 422 validation. No production payment execution, filing, approval, or country rule publishing endpoint. JSON errors for several service operations are generic; complete structured error catalog remains pending.
+
+## v0.2.0 update
+
+v0.2.0 adds 8 operations: simulation create/read/action/journal/PDF, US FICA preview, calendars preview, loans schedule preview. See regenerated openapi.json and README. Simulation approval does not authorize live payment.

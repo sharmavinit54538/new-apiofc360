@@ -1,0 +1,55 @@
+{
+  "scope": "single-process pure preview calculation, synthetic 4 component lines; no statutory engine or persistence",
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "logical_cpu_count": 5,
+  "peak_rss_kib_linux": 101904,
+  "workers": 1,
+  "measurements": [
+    {
+      "employees": 100,
+      "elapsed_seconds": 0.00365,
+      "throughput_per_sec": 27395.2,
+      "p50_ms": 0.028779,
+      "p95_ms": 0.055367,
+      "p99_ms": 0.093554,
+      "failures": 0
+    },
+    {
+      "employees": 1000,
+      "elapsed_seconds": 0.032343,
+      "throughput_per_sec": 30918.14,
+      "p50_ms": 0.027742,
+      "p95_ms": 0.043705,
+      "p99_ms": 0.084235,
+      "failures": 0
+    },
+    {
+      "employees": 10000,
+      "elapsed_seconds": 0.312146,
+      "throughput_per_sec": 32036.26,
+      "p50_ms": 0.027442,
+      "p95_ms": 0.034502,
+      "p99_ms": 0.060462,
+      "failures": 0
+    },
+    {
+      "employees": 50000,
+      "elapsed_seconds": 1.555591,
+      "throughput_per_sec": 32142.12,
+      "p50_ms": 0.027341,
+      "p95_ms": 0.033532,
+      "p99_ms": 0.060403,
+      "failures": 0
+    },
+    {
+      "employees": 100000,
+      "elapsed_seconds": 3.144437,
+      "throughput_per_sec": 31802.2,
+      "p50_ms": 0.027201,
+      "p95_ms": 0.037857,
+      "p99_ms": 0.065048,
+      "failures": 0
+    }
+  ]
+}

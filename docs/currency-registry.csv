@@ -1,0 +1,182 @@
+code,name,preview_minor_units,preview_enabled
+AED,UAE Dirham,2,True
+AFN,Afghani,,False
+ALL,Lek,,False
+AMD,Armenian Dram,,False
+ANG,Netherlands Antillean Guilder,,False
+AOA,Kwanza,,False
+ARS,Argentine Peso,,False
+AUD,Australian Dollar,2,True
+AWG,Aruban Florin,,False
+AZN,Azerbaijan Manat,,False
+BAM,Convertible Mark,,False
+BBD,Barbados Dollar,,False
+BDT,Taka,,False
+BGN,Bulgarian Lev,,False
+BHD,Bahraini Dinar,3,True
+BIF,Burundi Franc,,False
+BMD,Bermudian Dollar,,False
+BND,Brunei Dollar,,False
+BOB,Boliviano,,False
+BOV,Mvdol,,False
+BRL,Brazilian Real,2,True
+BSD,Bahamian Dollar,,False
+BTN,Ngultrum,,False
+BWP,Pula,,False
+BYN,Belarusian Ruble,,False
+BZD,Belize Dollar,,False
+CAD,Canadian Dollar,2,True
+CDF,Congolese Franc,,False
+CHE,WIR Euro,,False
+CHF,Swiss Franc,2,True
+CHW,WIR Franc,,False
+CLF,Unidad de Fomento,,False
+CLP,Chilean Peso,,False
+CNY,Yuan Renminbi,2,True
+COP,Colombian Peso,,False
+COU,Unidad de Valor Real,,False
+CRC,Costa Rican Colon,,False
+CUC,Peso Convertible,,False
+CUP,Cuban Peso,,False
+CVE,Cabo Verde Escudo,,False
+CZK,Czech Koruna,,False
+DJF,Djibouti Franc,,False
+DKK,Danish Krone,,False
+DOP,Dominican Peso,,False
+DZD,Algerian Dinar,,False
+EGP,Egyptian Pound,,False
+ERN,Nakfa,,False
+ETB,Ethiopian Birr,,False
+EUR,Euro,2,True
+FJD,Fiji Dollar,,False
+FKP,Falkland Islands Pound,,False
+GBP,Pound Sterling,2,True
+GEL,Lari,,False
+GHS,Ghana Cedi,,False
+GIP,Gibraltar Pound,,False
+GMD,Dalasi,,False
+GNF,Guinean Franc,,False
+GTQ,Quetzal,,False
+GYD,Guyana Dollar,,False
+HKD,Hong Kong Dollar,,False
+HNL,Lempira,,False
+HRK,Kuna,,False
+HTG,Gourde,,False
+HUF,Forint,,False
+IDR,Rupiah,,False
+ILS,New Israeli Sheqel,,False
+INR,Indian Rupee,2,True
+IQD,Iraqi Dinar,,False
+IRR,Iranian Rial,,False
+ISK,Iceland Krona,,False
+JMD,Jamaican Dollar,,False
+JOD,Jordanian Dinar,3,True
+JPY,Yen,0,True
+KES,Kenyan Shilling,,False
+KGS,Som,,False
+KHR,Riel,,False
+KMF,Comorian Franc,,False
+KPW,North Korean Won,,False
+KRW,Won,0,True
+KWD,Kuwaiti Dinar,3,True
+KYD,Cayman Islands Dollar,,False
+KZT,Tenge,,False
+LAK,Lao Kip,,False
+LBP,Lebanese Pound,,False
+LKR,Sri Lanka Rupee,,False
+LRD,Liberian Dollar,,False
+LSL,Loti,,False
+LYD,Libyan Dinar,,False
+MAD,Moroccan Dirham,,False
+MDL,Moldovan Leu,,False
+MGA,Malagasy Ariary,,False
+MKD,Denar,,False
+MMK,Kyat,,False
+MNT,Tugrik,,False
+MOP,Pataca,,False
+MRU,Ouguiya,,False
+MUR,Mauritius Rupee,,False
+MVR,Rufiyaa,,False
+MWK,Malawi Kwacha,,False
+MXN,Mexican Peso,,False
+MXV,Mexican Unidad de Inversion (UDI),,False
+MYR,Malaysian Ringgit,,False
+MZN,Mozambique Metical,,False
+NAD,Namibia Dollar,,False
+NGN,Naira,,False
+NIO,Cordoba Oro,,False
+NOK,Norwegian Krone,,False
+NPR,Nepalese Rupee,,False
+NZD,New Zealand Dollar,,False
+OMR,Rial Omani,3,True
+PAB,Balboa,,False
+PEN,Sol,,False
+PGK,Kina,,False
+PHP,Philippine Peso,,False
+PKR,Pakistan Rupee,,False
+PLN,Zloty,,False
+PYG,Guarani,,False
+QAR,Qatari Rial,,False
+RON,Romanian Leu,,False
+RSD,Serbian Dinar,,False
+RUB,Russian Ruble,,False
+RWF,Rwanda Franc,,False
+SAR,Saudi Riyal,2,True
+SBD,Solomon Islands Dollar,,False
+SCR,Seychelles Rupee,,False
+SDG,Sudanese Pound,,False
+SEK,Swedish Krona,,False
+SGD,Singapore Dollar,2,True
+SHP,Saint Helena Pound,,False
+SLE,Leone,,False
+SLL,Leone,,False
+SOS,Somali Shilling,,False
+SRD,Surinam Dollar,,False
+SSP,South Sudanese Pound,,False
+STN,Dobra,,False
+SVC,El Salvador Colon,,False
+SYP,Syrian Pound,,False
+SZL,Lilangeni,,False
+THB,Baht,,False
+TJS,Somoni,,False
+TMT,Turkmenistan New Manat,,False
+TND,Tunisian Dinar,,False
+TOP,Pa’anga,,False
+TRY,Turkish Lira,,False
+TTD,Trinidad and Tobago Dollar,,False
+TWD,New Taiwan Dollar,,False
+TZS,Tanzanian Shilling,,False
+UAH,Hryvnia,,False
+UGX,Uganda Shilling,,False
+USD,US Dollar,2,True
+USN,US Dollar (Next day),,False
+UYI,Uruguay Peso en Unidades Indexadas (UI),,False
+UYU,Peso Uruguayo,,False
+UYW,Unidad Previsional,,False
+UZS,Uzbekistan Sum,,False
+VED,Bolívar Soberano,,False
+VES,Bolívar Soberano,,False
+VND,Dong,,False
+VUV,Vatu,,False
+WST,Tala,,False
+XAF,CFA Franc BEAC,,False
+XAG,Silver,,False
+XAU,Gold,,False
+XBA,Bond Markets Unit European Composite Unit (EURCO),,False
+XBB,Bond Markets Unit European Monetary Unit (E.M.U.-6),,False
+XBC,Bond Markets Unit European Unit of Account 9 (E.U.A.-9),,False
+XBD,Bond Markets Unit European Unit of Account 17 (E.U.A.-17),,False
+XCD,East Caribbean Dollar,,False
+XDR,SDR (Special Drawing Right),,False
+XOF,CFA Franc BCEAO,,False
+XPD,Palladium,,False
+XPF,CFP Franc,,False
+XPT,Platinum,,False
+XSU,Sucre,,False
+XTS,Codes specifically reserved for testing purposes,,False
+XUA,ADB Unit of Account,,False
+XXX,The codes assigned for transactions where no currency is involved,,False
+YER,Yemeni Rial,,False
+ZAR,Rand,2,True
+ZMW,Zambian Kwacha,,False
+ZWL,Zimbabwe Dollar,,False

@@ -1,0 +1,42 @@
+{
+  "status": "SIM_CLOSED",
+  "totals": {
+    "gross": "75000.00",
+    "deductions": "0",
+    "net": "75000.00",
+    "employer_contributions": "0",
+    "employer_cost": "75000.00"
+  },
+  "journal": {
+    "currency": "INR",
+    "lines": [
+      {
+        "account": "WAGE_EXPENSE",
+        "debit": "75000.00",
+        "credit": "0"
+      },
+      {
+        "account": "EMPLOYER_CONTRIBUTION_EXPENSE",
+        "debit": "0",
+        "credit": "0"
+      },
+      {
+        "account": "DEDUCTION_PAYABLE_UNCLASSIFIED",
+        "debit": "0",
+        "credit": "0"
+      },
+      {
+        "account": "EMPLOYER_CONTRIBUTION_PAYABLE",
+        "debit": "0",
+        "credit": "0"
+      },
+      {
+        "account": "NET_WAGE_PAYABLE",
+        "debit": "0",
+        "credit": "75000.00"
+      }
+    ],
+    "status": "SIMULATION_NOT_POSTED"
+  },
+  "live_enabled": false
+}

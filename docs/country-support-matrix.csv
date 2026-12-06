@@ -1,0 +1,250 @@
+code,name,readiness,live_enabled,statutory_features,missing_features,official_source,test_evidence,payment_status
+AD,Andorra,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+AE,United Arab Emirates,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+AF,Afghanistan,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+AG,Antigua and Barbuda,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+AI,Anguilla,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+AL,Albania,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+AM,Armenia,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+AO,Angola,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+AQ,Antarctica,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+AR,Argentina,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+AS,American Samoa,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+AT,Austria,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+AU,Australia,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+AW,Aruba,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+AX,Åland Islands,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+AZ,Azerbaijan,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+BA,Bosnia and Herzegovina,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+BB,Barbados,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+BD,Bangladesh,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+BE,Belgium,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+BF,Burkina Faso,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+BG,Bulgaria,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+BH,Bahrain,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+BI,Burundi,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+BJ,Benin,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+BL,Saint Barthélemy,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+BM,Bermuda,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+BN,Brunei Darussalam,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+BO,"Bolivia, Plurinational State of",RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+BQ,"Bonaire, Sint Eustatius and Saba",RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+BR,Brazil,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+BS,Bahamas,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+BT,Bhutan,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+BV,Bouvet Island,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+BW,Botswana,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+BY,Belarus,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+BZ,Belize,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+CA,Canada,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+CC,Cocos (Keeling) Islands,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+CD,"Congo, The Democratic Republic of the",RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+CF,Central African Republic,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+CG,Congo,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+CH,Switzerland,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+CI,Côte d'Ivoire,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+CK,Cook Islands,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+CL,Chile,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+CM,Cameroon,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+CN,China,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+CO,Colombia,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+CR,Costa Rica,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+CU,Cuba,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+CV,Cabo Verde,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+CW,Curaçao,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+CX,Christmas Island,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+CY,Cyprus,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+CZ,Czechia,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+DE,Germany,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+DJ,Djibouti,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+DK,Denmark,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+DM,Dominica,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+DO,Dominican Republic,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+DZ,Algeria,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+EC,Ecuador,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+EE,Estonia,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+EG,Egypt,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+EH,Western Sahara,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+ER,Eritrea,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+ES,Spain,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+ET,Ethiopia,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+FI,Finland,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+FJ,Fiji,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+FK,Falkland Islands (Malvinas),RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+FM,"Micronesia, Federated States of",RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+FO,Faroe Islands,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+FR,France,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+GA,Gabon,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+GB,United Kingdom,PARTIALLY_SUPPORTED,False,weekly category A NI draft only,"full statutory payroll, legal review, filing, payments",https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027,6 synthetic boundary checks + 5 out-of-scope tests,disabled
+GD,Grenada,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+GE,Georgia,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+GF,French Guiana,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+GG,Guernsey,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+GH,Ghana,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+GI,Gibraltar,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+GL,Greenland,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+GM,Gambia,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+GN,Guinea,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+GP,Guadeloupe,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+GQ,Equatorial Guinea,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+GR,Greece,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+GS,South Georgia and the South Sandwich Islands,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+GT,Guatemala,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+GU,Guam,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+GW,Guinea-Bissau,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+GY,Guyana,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+HK,Hong Kong,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+HM,Heard Island and McDonald Islands,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+HN,Honduras,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+HR,Croatia,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+HT,Haiti,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+HU,Hungary,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+ID,Indonesia,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+IE,Ireland,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+IL,Israel,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+IM,Isle of Man,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+IN,India,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+IO,British Indian Ocean Territory,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+IQ,Iraq,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+IR,"Iran, Islamic Republic of",RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+IS,Iceland,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+IT,Italy,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+JE,Jersey,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+JM,Jamaica,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+JO,Jordan,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+JP,Japan,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+KE,Kenya,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+KG,Kyrgyzstan,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+KH,Cambodia,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+KI,Kiribati,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+KM,Comoros,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+KN,Saint Kitts and Nevis,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+KP,"Korea, Democratic People's Republic of",RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+KR,"Korea, Republic of",RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+KW,Kuwait,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+KY,Cayman Islands,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+KZ,Kazakhstan,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+LA,Lao People's Democratic Republic,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+LB,Lebanon,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+LC,Saint Lucia,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+LI,Liechtenstein,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+LK,Sri Lanka,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+LR,Liberia,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+LS,Lesotho,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+LT,Lithuania,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+LU,Luxembourg,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+LV,Latvia,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+LY,Libya,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+MA,Morocco,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+MC,Monaco,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+MD,"Moldova, Republic of",RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+ME,Montenegro,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+MF,Saint Martin (French part),RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+MG,Madagascar,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+MH,Marshall Islands,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+MK,North Macedonia,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+ML,Mali,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+MM,Myanmar,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+MN,Mongolia,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+MO,Macao,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+MP,Northern Mariana Islands,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+MQ,Martinique,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+MR,Mauritania,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+MS,Montserrat,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+MT,Malta,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+MU,Mauritius,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+MV,Maldives,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+MW,Malawi,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+MX,Mexico,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+MY,Malaysia,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+MZ,Mozambique,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+NA,Namibia,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+NC,New Caledonia,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+NE,Niger,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+NF,Norfolk Island,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+NG,Nigeria,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+NI,Nicaragua,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+NL,Netherlands,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+NO,Norway,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+NP,Nepal,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+NR,Nauru,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+NU,Niue,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+NZ,New Zealand,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+OM,Oman,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+PA,Panama,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+PE,Peru,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+PF,French Polynesia,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+PG,Papua New Guinea,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+PH,Philippines,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+PK,Pakistan,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+PL,Poland,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+PM,Saint Pierre and Miquelon,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+PN,Pitcairn,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+PR,Puerto Rico,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+PS,"Palestine, State of",RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+PT,Portugal,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+PW,Palau,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+PY,Paraguay,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+QA,Qatar,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+RE,Réunion,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+RO,Romania,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+RS,Serbia,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+RU,Russian Federation,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+RW,Rwanda,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+SA,Saudi Arabia,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+SB,Solomon Islands,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+SC,Seychelles,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+SD,Sudan,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+SE,Sweden,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+SG,Singapore,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+SH,"Saint Helena, Ascension and Tristan da Cunha",RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+SI,Slovenia,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+SJ,Svalbard and Jan Mayen,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+SK,Slovakia,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+SL,Sierra Leone,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+SM,San Marino,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+SN,Senegal,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+SO,Somalia,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+SR,Suriname,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+SS,South Sudan,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+ST,Sao Tome and Principe,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+SV,El Salvador,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+SX,Sint Maarten (Dutch part),RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+SY,Syrian Arab Republic,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+SZ,Eswatini,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+TC,Turks and Caicos Islands,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+TD,Chad,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+TF,French Southern Territories,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+TG,Togo,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+TH,Thailand,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+TJ,Tajikistan,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+TK,Tokelau,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+TL,Timor-Leste,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+TM,Turkmenistan,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+TN,Tunisia,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+TO,Tonga,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+TR,Türkiye,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+TT,Trinidad and Tobago,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+TV,Tuvalu,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+TW,"Taiwan, Province of China",RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+TZ,"Tanzania, United Republic of",RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+UA,Ukraine,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+UG,Uganda,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+UM,United States Minor Outlying Islands,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+US,United States,PARTIALLY_SUPPORTED,False,2026 ordinary covered wages FICA draft only,"income tax, FUTA, state/local tax, eligibility, legal validation, filings, payments",https://www.irs.gov/publications/p15,test_fica; test_us_api (hand-derived boundaries),disabled
+UY,Uruguay,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+UZ,Uzbekistan,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+VA,Holy See (Vatican City State),RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+VC,Saint Vincent and the Grenadines,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+VE,"Venezuela, Bolivarian Republic of",RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+VG,"Virgin Islands, British",RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+VI,"Virgin Islands, U.S.",RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+VN,Viet Nam,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+VU,Vanuatu,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+WF,Wallis and Futuna,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+WS,Samoa,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+YE,Yemen,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+YT,Mayotte,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+ZA,South Africa,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+ZM,Zambia,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
+ZW,Zimbabwe,RULES_MISSING,False,none,"all country-specific payroll rules, validation, filings, payments",,registry only,disabled
