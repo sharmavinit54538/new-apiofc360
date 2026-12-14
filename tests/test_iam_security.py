@@ -519,7 +519,8 @@ def test_development_mail_delivery_and_otp_attempt_limit(iam_client, monkeypatch
     message, = (tmp_path / "OFC360" / "outbox").glob("*.eml")
     mail = BytesParser(policy=policy.default).parsebytes(message.read_bytes())
     assert mail["To"] == email
-    otp = _extract_otp(mail.get_content())
+    body_part = mail.get_body(preferencelist=("plain",))
+    otp = _extract_otp((body_part or mail).get_content())
     assert otp not in registration.text
     wrong = str((int(otp[0]) + 1) % 10) + otp[1:]
     for _ in range(5):

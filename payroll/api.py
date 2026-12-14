@@ -7,6 +7,10 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 from iam.config import get_iam_settings
 from iam.router import router as iam_router
+from iam.onboarding_router import router as onboarding_router
+from iam.work_policy_router import router as work_policy_router
+from iam.dashboard_router import router as owner_dashboard_router
+from iam.org_users_router import router as org_users_router
 from workforce.router import router as workforce_router
 from hros.router import router as hros_router
 from sqlalchemy import text
@@ -62,6 +66,10 @@ async def security_headers_middleware(request: Request, call_next):
     return response
 
 app.include_router(iam_router)
+app.include_router(onboarding_router)
+app.include_router(work_policy_router)
+app.include_router(owner_dashboard_router)
+app.include_router(org_users_router)
 app.include_router(workforce_router)
 app.include_router(hros_router)
 P='/api/p2/payroll'

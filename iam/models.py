@@ -38,6 +38,8 @@ class Organization(Base):
     organization_size: Mapped[str] = mapped_column(String(50), nullable=False, default="")
     timezone: Mapped[str] = mapped_column(String(64), nullable=False, default="UTC")
     website: Mapped[str] = mapped_column(String(255), nullable=False, default="")
+    entity_type: Mapped[str] = mapped_column(String(64), nullable=False, default="")
+    onboarding_status: Mapped[str] = mapped_column(String(32), nullable=False, default="NOT_STARTED")
     onboarding_completed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     onboarding_data: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
     auth_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
@@ -280,6 +282,7 @@ class UserInvitation(Base):
     token_hash: Mapped[str] = mapped_column(String(128), nullable=False, unique=True)
     invited_by: Mapped[str] = mapped_column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="pending")
+    metadata_payload: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
@@ -425,6 +428,53 @@ class AuditLog(Base):
     user_agent: Mapped[str] = mapped_column(String(512), nullable=False, default="")
     changes: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class OrganizationStatutoryIdentifier(Base):
+    __tablename__ = "organization_statutory_identifiers"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "country_code", "entity_type", "identifier_type", name="uq_org_stat_id"),
+        Index("ix_org_stat_tenant", "tenant_id"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    organization_id: Mapped[str] = mapped_column(String(36), ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False)
+    tenant_id: Mapped[str] = mapped_column(String(36), ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False)
+    country_code: Mapped[str] = mapped_column(String(2), nullable=False)
+    entity_type: Mapped[str] = mapped_column(String(64), nullable=False)
+    jurisdiction_code: Mapped[str] = mapped_column(String(32), nullable=False, default="")
+    identifier_type: Mapped[str] = mapped_column(String(64), nullable=False)
+    identifier_value: Mapped[str] = mapped_column(String(255), nullable=False)
+    verification_status: Mapped[str] = mapped_column(String(32), nullable=False, default="FORMAT_VALIDATED")
+    schema_version: Mapped[str] = mapped_column(String(16), nullable=False, default="1.0")
+    effective_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    expiry_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_by: Mapped[str] = mapped_column(String(36), nullable=False)
+    updated_by: Mapped[str] = mapped_column(String(36), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
+
+
+class OrganizationFile(Base):
+    __tablename__ = "organization_files"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "file_kind", name="uq_org_file_tenant_kind"),
+        Index("ix_org_files_tenant", "tenant_id"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    organization_id: Mapped[str] = mapped_column(String(36), ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False)
+    tenant_id: Mapped[str] = mapped_column(String(36), ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False)
+    file_kind: Mapped[str] = mapped_column(String(32), nullable=False)
+    original_filename: Mapped[str] = mapped_column(String(255), nullable=False)
+    content_type: Mapped[str] = mapped_column(String(64), nullable=False)
+    size_bytes: Mapped[int] = mapped_column(Integer, nullable=False)
+    storage_key: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
+    sha256_digest: Mapped[str] = mapped_column(String(64), nullable=False)
+    is_private: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    uploaded_by: Mapped[str] = mapped_column(String(36), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
 
 
 class TransactionalOutbox(Base):

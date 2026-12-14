@@ -12,6 +12,7 @@ from iam.catalog import PROTECTED_PERMISSION_CODES
 from iam.config import get_iam_settings
 from iam.dependencies import AuthenticatedPrincipal, get_current_principal, require_owner, require_permission
 from iam.email import send_email
+from iam.email_templates import render_otp_email
 from iam.mfa import (
     build_provisioning_uri,
     build_qr_data_uri,
@@ -213,16 +214,53 @@ async def auth_refresh(
 
 
 @router.post("/auth/logout")
-async def auth_logout(p: Actor, response: Response, db: DB):
-    await revoke_session(db, tenant_id=p.tenant_id, session_id=p.session_id, reason="user_logout")
-    await record_audit(
-        db,
-        tenant_id=p.tenant_id,
-        actor_id=p.user_id,
-        action="auth.logout",
-        target_resource=f"session:{p.session_id}",
-        result="success",
-    )
+async def auth_logout(
+    response: Response,
+    db: DB,
+    p2_refresh_token: str | None = Cookie(default=None),
+    request: Request = None,
+):
+    from iam.dependencies import bearer_scheme
+    from iam.tokens import decode_access_token
+    from iam.models import RefreshToken, RefreshTokenFamily
+
+    revoked_session_id: str | None = None
+    revoked_tenant_id: str | None = None
+    revoked_user_id: str | None = None
+
+    creds = await bearer_scheme(request) if request is not None else None
+    if creds is not None:
+        try:
+            claims = decode_access_token(creds.credentials, expected_type="access")
+            revoked_session_id = claims.get("sid")
+            revoked_tenant_id = claims.get("tenant_id")
+            revoked_user_id = claims.get("sub")
+        except Exception:
+            pass
+
+    if not revoked_session_id and p2_refresh_token:
+        rt = (
+            await db.execute(select(RefreshToken).where(RefreshToken.token_hash == hmac_digest(p2_refresh_token)))
+        ).scalar_one_or_none()
+        if rt:
+            fam = (
+                await db.execute(select(RefreshTokenFamily).where(RefreshTokenFamily.id == rt.family_id))
+            ).scalar_one_or_none()
+            if fam:
+                revoked_session_id = fam.session_id
+                revoked_tenant_id = fam.tenant_id
+                revoked_user_id = fam.user_id
+
+    if revoked_session_id and revoked_tenant_id:
+        await revoke_session(db, tenant_id=revoked_tenant_id, session_id=revoked_session_id, reason="user_logout")
+        await record_audit(
+            db,
+            tenant_id=revoked_tenant_id,
+            actor_id=revoked_user_id,
+            action="auth.logout",
+            target_resource=f"session:{revoked_session_id}",
+            result="success",
+        )
     _clear_refresh_cookie(response)
     return {"message": "Logged out"}
 
@@ -270,11 +308,13 @@ async def auth_forgot_password(data: ForgotPasswordRequest, request: Request, db
                 expires_at=now + timedelta(seconds=s.reset_ttl_seconds),
             )
         )
-        send_email(
-            to=norm_email,
-            subject="OFC360 Phase 2 — Password Reset",
-            body=f"Your password reset code is: {raw_token}\nValid for {s.reset_ttl_seconds // 60} minutes.",
+        subj, text_body, html_body = render_otp_email(
+            purpose="password_reset",
+            otp=raw_token,
+            expires_minutes=s.reset_ttl_seconds // 60,
+            user_name=user.full_name,
         )
+        send_email(to=norm_email, subject=subj, body=text_body, html_body=html_body)
     return {"message": "If an account exists, a password reset challenge has been sent."}
 
 

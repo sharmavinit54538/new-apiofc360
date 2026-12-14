@@ -15,6 +15,7 @@ from iam.catalog import (
 )
 from iam.config import get_iam_settings
 from iam.email import send_email
+from iam.email_templates import render_otp_email
 from iam.mfa import (
     build_provisioning_uri,
     build_qr_data_uri,
@@ -199,11 +200,13 @@ async def register_owner(
         ip_address=ip_address,
         user_agent=user_agent,
     )
-    send_email(
-        to=norm_email,
-        subject="OFC360 Phase 2 — Verify your Organization Owner email",
-        body=f"Your verification OTP is: {otp}\nThis code expires in {s.otp_ttl_seconds // 60} minutes.",
+    subj, text_body, html_body = render_otp_email(
+        purpose="registration",
+        otp=otp,
+        expires_minutes=s.otp_ttl_seconds // 60,
+        user_name=resolved_full,
     )
+    send_email(to=norm_email, subject=subj, body=text_body, html_body=html_body)
     return {"message": "If eligible, a verification OTP has been sent to the email address."}
 
 
@@ -343,11 +346,13 @@ async def resend_registration_otp(db: AsyncSession, *, email: str) -> dict:
         ev.otp_hash = hmac_digest(otp)
         ev.attempts = 0
         ev.expires_at = datetime.now(timezone.utc) + timedelta(seconds=s.otp_ttl_seconds)
-        send_email(
-            to=norm_email,
-            subject="OFC360 Phase 2 — New Verification OTP",
-            body=f"Your new verification OTP is: {otp}",
+        subj, text_body, html_body = render_otp_email(
+            purpose="registration",
+            otp=otp,
+            expires_minutes=s.otp_ttl_seconds // 60,
+            user_name=ev.pending_payload.get("full_name", "there"),
         )
+        send_email(to=norm_email, subject=subj, body=text_body, html_body=html_body)
     return {"message": "If a pending registration exists, a new OTP has been sent."}
 
 

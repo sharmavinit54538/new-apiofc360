@@ -34,7 +34,7 @@ def get_memory_email_transport() -> InMemoryEmailTransport:
     return _memory_transport
 
 
-def send_email(to: str, subject: str, body: str) -> None:
+def send_email(to: str, subject: str, body: str, html_body: str | None = None) -> None:
     s = get_iam_settings()
     if s.email_provider == "memory":
         _memory_transport.send(to=to, subject=subject, body=body)
@@ -45,6 +45,8 @@ def send_email(to: str, subject: str, body: str) -> None:
         msg["To"] = to
         msg["Subject"] = subject
         msg.set_content(body)
+        if html_body:
+            msg.add_alternative(html_body, subtype="html")
         if s.email_provider == "local":
             if s.environment != "development":
                 raise RuntimeError("Local email delivery is development-only")
