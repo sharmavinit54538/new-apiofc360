@@ -6,6 +6,7 @@ from payroll.config import database_url
 from payroll.models import Base
 import iam.models  # noqa: F401 - register IAM tables on Base.metadata
 import workforce.models  # noqa: F401 - register Workforce tables on Base.metadata
+import hros.models  # noqa: F401 - register HROS tables on Base.metadata
 
 def run(connection):
     context.configure(connection=connection,target_metadata=Base.metadata,compare_type=True)

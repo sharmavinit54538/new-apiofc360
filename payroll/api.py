@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 from iam.config import get_iam_settings
 from iam.router import router as iam_router
 from workforce.router import router as workforce_router
+from hros.router import router as hros_router
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 from pydantic import Field
@@ -45,6 +46,7 @@ async def security_headers_middleware(request: Request, call_next):
 
 app.include_router(iam_router)
 app.include_router(workforce_router)
+app.include_router(hros_router)
 P='/api/p2/payroll'
 def financial_json(value):
     if isinstance(value,Decimal): return str(value)
