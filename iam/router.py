@@ -57,6 +57,7 @@ from iam.schemas import (
     LoginRequest,
     MFADisableRequest,
     MFAVerifyRequest,
+    OnboardingUpdateRequest,
     OrganizationUpdateRequest,
     RefreshRequest,
     RegisterRequest,
@@ -134,10 +135,19 @@ async def auth_register(data: RegisterRequest, request: Request, db: DB):
         db,
         email=data.email,
         password=data.password,
+        first_name=data.first_name,
+        last_name=data.last_name,
         full_name=data.full_name,
+        phone=data.phone,
         organization_name=data.organization_name,
+        industry=data.industry,
+        organization_size=data.organization_size,
         primary_country=data.primary_country,
         default_currency=data.default_currency,
+        timezone_str=data.timezone,
+        website=data.website,
+        accepted_terms=data.accepted_terms,
+        accepted_privacy=data.accepted_privacy,
         ip_address=ip,
         user_agent=ua,
     )
@@ -169,10 +179,13 @@ async def auth_login(data: LoginRequest, request: Request, response: Response, d
         password=data.password,
         tenant_id=data.tenant_id,
         totp_code=data.totp_code,
+        recovery_code=data.recovery_code,
+        remember_device=data.remember_device,
         ip_address=ip,
         user_agent=ua,
     )
-    _set_refresh_cookie(response, raw_refresh)
+    if raw_refresh:
+        _set_refresh_cookie(response, raw_refresh)
     return body
 
 
@@ -367,12 +380,21 @@ async def auth_change_password(data: ChangePasswordRequest, p: Actor, db: DB):
 
 
 @router.get("/auth/me")
-async def auth_me(p: Actor):
+async def auth_me(p: Actor, db: DB):
+    org = (await db.execute(select(Organization).where(Organization.id == p.tenant_id))).scalar_one_or_none()
+    user = (
+        (await db.execute(select(User).where(User.id == p.user_id))).scalar_one_or_none()
+        if p.principal_type == "human"
+        else None
+    )
     return {
         "user_id": p.user_id,
         "tenant_id": p.tenant_id,
         "session_id": p.session_id,
         "email": p.email,
+        "full_name": user.full_name if user else "",
+        "organization_name": org.name if org else "",
+        "onboarding_completed": org.onboarding_completed if org else True,
         "roles": sorted(p.role_codes),
         "permissions": sorted(p.permissions),
         "is_owner": p.is_owner,
@@ -582,6 +604,51 @@ async def update_organization(data: OrganizationUpdateRequest, p: Annotated[Auth
     return {"id": org.id, "name": org.name, "primary_country": org.primary_country, "default_currency": org.default_currency}
 
 
+@router.get("/organization/onboarding")
+async def get_onboarding(p: Annotated[AuthenticatedPrincipal, Depends(require_owner())], db: DB):
+    org = (await db.execute(select(Organization).where(Organization.id == p.tenant_id))).scalar_one()
+    return {
+        "organization_id": org.id,
+        "organization_name": org.name,
+        "industry": org.industry,
+        "organization_size": org.organization_size,
+        "primary_country": org.primary_country,
+        "default_currency": org.default_currency,
+        "timezone": org.timezone,
+        "website": org.website,
+        "onboarding_completed": org.onboarding_completed,
+        "onboarding_data": org.onboarding_data,
+    }
+
+
+@router.put("/organization/onboarding")
+async def update_onboarding(data: OnboardingUpdateRequest, p: Annotated[AuthenticatedPrincipal, Depends(require_owner())], db: DB):
+    org = (await db.execute(select(Organization).where(Organization.id == p.tenant_id))).scalar_one()
+    if data.organization_name is not None:
+        org.name = data.organization_name.strip()
+    if data.industry is not None:
+        org.industry = data.industry.strip()
+    if data.organization_size is not None:
+        org.organization_size = data.organization_size.strip()
+    if data.timezone is not None:
+        org.timezone = data.timezone.strip()
+    if data.website is not None:
+        org.website = data.website.strip()
+    merged = dict(org.onboarding_data or {})
+    merged.update(data.onboarding_data)
+    org.onboarding_data = merged
+    await record_audit(db, tenant_id=p.tenant_id, actor_id=p.user_id, action="organization.onboarding.updated", target_resource=f"organization:{org.id}", result="success")
+    return {"onboarding_completed": org.onboarding_completed, "onboarding_data": org.onboarding_data}
+
+
+@router.post("/organization/onboarding/complete")
+async def complete_onboarding(p: Annotated[AuthenticatedPrincipal, Depends(require_owner())], db: DB):
+    org = (await db.execute(select(Organization).where(Organization.id == p.tenant_id))).scalar_one()
+    org.onboarding_completed = True
+    await record_audit(db, tenant_id=p.tenant_id, actor_id=p.user_id, action="organization.onboarding.completed", target_resource=f"organization:{org.id}", result="success")
+    return {"onboarding_completed": True}
+
+
 @router.get("/organization/security-policies")
 async def get_org_security_policies(p: Annotated[AuthenticatedPrincipal, Depends(require_owner())], db: DB):
     pol = (await db.execute(select(OrganizationSecurityPolicy).where(OrganizationSecurityPolicy.tenant_id == p.tenant_id))).scalar_one()
@@ -672,17 +739,34 @@ async def create_user(data: UserCreateRequest, p: Annotated[AuthenticatedPrincip
     roles = (await db.execute(select(Role).where(Role.tenant_id == p.tenant_id, Role.code.in_(data.role_codes)))).scalars().all()
     if len(roles) != len(set(data.role_codes)):
         raise HTTPException(status_code=400, detail="One or more role codes are invalid")
+    if any(r.code == "ORG_OWNER" or r.is_ai_agent for r in roles):
+        raise HTTPException(status_code=403, detail="Cannot assign ORG_OWNER or AI Agent roles via user creation")
+
+    resolved_full = data.full_name.strip() or f"{data.first_name.strip()} {data.last_name.strip()}".strip()
+    if not resolved_full:
+        raise HTTPException(status_code=422, detail="Full name or first and last name is required")
 
     user = User(
         email=norm_email,
-        full_name=data.full_name.strip(),
+        first_name=data.first_name.strip(),
+        last_name=data.last_name.strip(),
+        full_name=resolved_full,
         password_hash=hash_password(data.password),
         email_verified=True,
         status="active",
     )
     db.add(user)
     await db.flush()
-    db.add(OrganizationMembership(tenant_id=p.tenant_id, user_id=user.id, status="active", is_owner=False))
+    db.add(
+        OrganizationMembership(
+            tenant_id=p.tenant_id,
+            user_id=user.id,
+            status="active",
+            is_owner=False,
+            department=data.department.strip(),
+            reporting_manager_id=data.reporting_manager_id,
+        )
+    )
     for r in roles:
         db.add(UserRole(tenant_id=p.tenant_id, user_id=user.id, role_id=r.id, assigned_by=p.user_id))
     await record_audit(db, tenant_id=p.tenant_id, actor_id=p.user_id, action="users.created", target_resource=f"user:{user.id}", result="success")
@@ -752,7 +836,11 @@ async def activate_user(user_id: str, p: Annotated[AuthenticatedPrincipal, Depen
         raise HTTPException(status_code=404, detail="User not found")
     user = (await db.execute(select(User).where(User.id == user_id))).scalar_one()
     user.status = "active"
+    user.is_locked = False
+    user.failed_login_attempts = 0
+    user.locked_until = None
     mem.status = "active"
+    await record_audit(db, tenant_id=p.tenant_id, actor_id=p.user_id, action="users.activated", target_resource=f"user:{user_id}", result="success")
     return {"status": "active"}
 
 
@@ -767,7 +855,20 @@ async def suspend_user(user_id: str, p: Annotated[AuthenticatedPrincipal, Depend
     user.status = "suspended"
     mem.status = "suspended"
     await revoke_all_user_sessions(db, tenant_id=p.tenant_id, user_id=user_id, reason="user_suspended")
+    await record_audit(db, tenant_id=p.tenant_id, actor_id=p.user_id, action="users.suspended", target_resource=f"user:{user_id}", result="success")
     return {"status": "suspended"}
+
+
+@router.post("/users/{user_id}/require-password-reset")
+async def require_user_password_reset(user_id: str, p: Annotated[AuthenticatedPrincipal, Depends(require_owner())], db: DB):
+    mem = (await db.execute(select(OrganizationMembership).where(OrganizationMembership.tenant_id == p.tenant_id, OrganizationMembership.user_id == user_id))).scalar_one_or_none()
+    if not mem:
+        raise HTTPException(status_code=404, detail="User not found")
+    user = (await db.execute(select(User).where(User.id == user_id))).scalar_one()
+    user.auth_version += 1
+    await revoke_all_user_sessions(db, tenant_id=p.tenant_id, user_id=user_id, reason="admin_require_password_reset")
+    await record_audit(db, tenant_id=p.tenant_id, actor_id=p.user_id, action="users.require_password_reset", target_resource=f"user:{user_id}", result="success")
+    return {"message": "User sessions revoked; password reset required"}
 
 
 @router.post("/users/{user_id}/revoke-sessions")
@@ -784,23 +885,45 @@ async def admin_revoke_sessions(user_id: str, p: Annotated[AuthenticatedPrincipa
 # ---------------------------------------------------------------------------
 
 @router.post("/invitations", status_code=201)
-async def create_invitation(data: InvitationCreateRequest, p: Annotated[AuthenticatedPrincipal, Depends(require_owner())], db: DB):
+async def create_invitation(data: InvitationCreateRequest, p: Annotated[AuthenticatedPrincipal, Depends(require_permission("users:invite"))], db: DB):
     s = get_iam_settings()
+    norm_email = data.email.strip().lower()
     role = (await db.execute(select(Role).where(Role.tenant_id == p.tenant_id, Role.code == data.role_code))).scalar_one_or_none()
     if not role:
         raise HTTPException(status_code=404, detail="Role not found")
+    if role.code == "ORG_OWNER" or role.is_ai_agent:
+        raise HTTPException(status_code=403, detail="Cannot invite ORG_OWNER or AI Agent roles")
+
+    existing_inv = (
+        await db.execute(
+            select(UserInvitation).where(
+                UserInvitation.tenant_id == p.tenant_id,
+                UserInvitation.email == norm_email,
+                UserInvitation.status == "pending",
+            )
+        )
+    ).scalar_one_or_none()
+    if existing_inv:
+        raise HTTPException(status_code=409, detail="A pending invitation already exists for this email")
+
+    ttl_seconds = (data.expires_in_hours * 3600) if data.expires_in_hours else s.invitation_ttl_seconds
     raw_token = generate_opaque_token(32)
     inv = UserInvitation(
         tenant_id=p.tenant_id,
-        email=data.email.strip().lower(),
+        email=norm_email,
+        first_name=data.first_name.strip(),
+        last_name=data.last_name.strip(),
+        department=data.department.strip(),
+        reporting_manager_id=data.reporting_manager_id,
         role_id=role.id,
         access_scopes=data.access_scopes,
         token_hash=hmac_digest(raw_token),
         invited_by=p.user_id,
-        expires_at=datetime.now(timezone.utc) + timedelta(seconds=s.invitation_ttl_seconds),
+        expires_at=datetime.now(timezone.utc) + timedelta(seconds=ttl_seconds),
     )
     db.add(inv)
     await db.flush()
+    await record_audit(db, tenant_id=p.tenant_id, actor_id=p.user_id, action="invitations.created", target_resource=f"invitation:{inv.id}", result="success")
     send_email(
         to=inv.email,
         subject="OFC360 Phase 2 — Organization Invitation",
@@ -854,22 +977,57 @@ async def accept_invitation(data: InvitationAcceptRequest, db: DB):
     if not inv or inv.expires_at.replace(tzinfo=timezone.utc) <= now:
         raise HTTPException(status_code=400, detail="Invalid or expired invitation token")
 
-    user = User(
-        email=inv.email,
-        full_name=data.full_name.strip(),
-        password_hash=hash_password(data.password),
-        email_verified=True,
-        status="active",
+    # Atomic single-use claim to prevent concurrent acceptance race conditions
+    claim = await db.execute(
+        update(UserInvitation)
+        .where(UserInvitation.id == inv.id, UserInvitation.status == "pending")
+        .values(status="accepted", accepted_at=now)
     )
-    db.add(user)
-    await db.flush()
-    db.add(OrganizationMembership(tenant_id=inv.tenant_id, user_id=user.id, status="active", is_owner=False))
+    if claim.rowcount == 0:
+        raise HTTPException(status_code=409, detail="Invitation already accepted or revoked")
+
+    resolved_full = data.full_name.strip() or f"{data.first_name.strip()} {data.last_name.strip()}".strip()
+    if not resolved_full:
+        resolved_full = f"{inv.first_name} {inv.last_name}".strip() or inv.email
+
+    user = (await db.execute(select(User).where(User.email == inv.email))).scalar_one_or_none()
+    if not user:
+        user = User(
+            email=inv.email,
+            first_name=data.first_name.strip() or inv.first_name,
+            last_name=data.last_name.strip() or inv.last_name,
+            full_name=resolved_full,
+            password_hash=hash_password(data.password),
+            email_verified=True,
+            status="active",
+        )
+        db.add(user)
+        await db.flush()
+
+    existing_mem = (
+        await db.execute(
+            select(OrganizationMembership).where(
+                OrganizationMembership.tenant_id == inv.tenant_id,
+                OrganizationMembership.user_id == user.id,
+            )
+        )
+    ).scalar_one_or_none()
+    if not existing_mem:
+        db.add(
+            OrganizationMembership(
+                tenant_id=inv.tenant_id,
+                user_id=user.id,
+                status="active",
+                is_owner=False,
+                department=inv.department,
+                reporting_manager_id=inv.reporting_manager_id,
+            )
+        )
     db.add(UserRole(tenant_id=inv.tenant_id, user_id=user.id, role_id=inv.role_id, assigned_by=inv.invited_by))
     for sc in inv.access_scopes or []:
         if sc.get("scope_type") in SUPPORTED_SCOPE_TYPES and sc.get("scope_value"):
             db.add(UserAccessScope(tenant_id=inv.tenant_id, user_id=user.id, scope_type=sc["scope_type"], scope_value=sc["scope_value"]))
-    inv.status = "accepted"
-    inv.accepted_at = now
+    await record_audit(db, tenant_id=inv.tenant_id, actor_id=user.id, action="invitations.accepted", target_resource=f"invitation:{inv.id}", result="success")
     return {"user_id": user.id, "tenant_id": inv.tenant_id, "message": "Invitation accepted"}
 
 
@@ -977,11 +1135,17 @@ async def assign_user_role(user_id: str, data: AssignRoleRequest, p: Annotated[A
     r = (await db.execute(select(Role).where(Role.id == data.role_id, Role.tenant_id == p.tenant_id))).scalar_one_or_none()
     if not r:
         raise HTTPException(status_code=404, detail="Role not found")
+    if r.code == "ORG_OWNER" or r.is_ai_agent:
+        raise HTTPException(status_code=403, detail="Cannot assign ORG_OWNER or AI Agent role directly")
     mem = (await db.execute(select(OrganizationMembership).where(OrganizationMembership.tenant_id == p.tenant_id, OrganizationMembership.user_id == user_id))).scalar_one_or_none()
     if not mem:
         raise HTTPException(status_code=404, detail="User not found")
+    existing = (await db.execute(select(UserRole).where(UserRole.tenant_id == p.tenant_id, UserRole.user_id == user_id, UserRole.role_id == r.id))).scalar_one_or_none()
+    if existing:
+        raise HTTPException(status_code=409, detail="Role already assigned to user")
     db.add(UserRole(tenant_id=p.tenant_id, user_id=user_id, role_id=r.id, assigned_by=p.user_id, expires_at=data.expires_at))
     mem.auth_version += 1
+    await record_audit(db, tenant_id=p.tenant_id, actor_id=p.user_id, action="users.role_assigned", target_resource=f"user:{user_id}", result="success", changes={"role_code": r.code})
     return {"assigned": True}
 
 
@@ -990,8 +1154,14 @@ async def remove_user_role(user_id: str, role_id: str, p: Annotated[Authenticate
     mem = (await db.execute(select(OrganizationMembership).where(OrganizationMembership.tenant_id == p.tenant_id, OrganizationMembership.user_id == user_id))).scalar_one_or_none()
     if not mem:
         raise HTTPException(status_code=404, detail="User not found")
+    r = (await db.execute(select(Role).where(Role.id == role_id, Role.tenant_id == p.tenant_id))).scalar_one_or_none()
+    if r and r.code == "ORG_OWNER":
+        owner_count = len((await db.execute(select(OrganizationMembership).where(OrganizationMembership.tenant_id == p.tenant_id, OrganizationMembership.is_owner.is_(True), OrganizationMembership.status == "active"))).scalars().all())
+        if owner_count <= 1:
+            raise HTTPException(status_code=400, detail="Cannot remove ORG_OWNER role from the last active Organization Owner")
     await db.execute(delete(UserRole).where(UserRole.tenant_id == p.tenant_id, UserRole.user_id == user_id, UserRole.role_id == role_id))
     mem.auth_version += 1
+    await record_audit(db, tenant_id=p.tenant_id, actor_id=p.user_id, action="users.role_removed", target_resource=f"user:{user_id}", result="success", changes={"role_id": role_id})
     return {"removed": True}
 
 

@@ -111,15 +111,31 @@ async def register_owner(
     *,
     email: str,
     password: str,
-    full_name: str,
+    first_name: str = "",
+    last_name: str = "",
+    full_name: str = "",
+    phone: str = "",
     organization_name: str,
-    primary_country: str,
-    default_currency: str,
+    industry: str = "",
+    organization_size: str = "",
+    primary_country: str = "US",
+    default_currency: str = "USD",
+    timezone_str: str = "UTC",
+    website: str = "",
+    accepted_terms: bool = True,
+    accepted_privacy: bool = True,
     ip_address: str,
     user_agent: str,
 ) -> dict:
     s = get_iam_settings()
+    if not accepted_terms or not accepted_privacy:
+        raise HTTPException(status_code=422, detail="Terms of Service and Privacy Policy must be accepted")
+
     norm_email = email.strip().lower()
+    resolved_full = full_name.strip() or f"{first_name.strip()} {last_name.strip()}".strip()
+    if not resolved_full:
+        raise HTTPException(status_code=422, detail="Full name or first and last name is required")
+
     try:
         validate_password_policy(password)
     except ValueError as exc:
@@ -134,20 +150,45 @@ async def register_owner(
 
     otp = generate_otp(6)
     pwd_hash = hash_password(password)
-    ev = EmailVerification(
-        email=norm_email,
-        otp_hash=hmac_digest(otp),
-        pending_payload={
-            "email": norm_email,
-            "password_hash": pwd_hash,
-            "full_name": full_name.strip(),
-            "organization_name": organization_name.strip(),
-            "primary_country": primary_country,
-            "default_currency": default_currency,
-        },
-        expires_at=datetime.now(timezone.utc) + timedelta(seconds=s.otp_ttl_seconds),
-    )
-    db.add(ev)
+    payload = {
+        "email": norm_email,
+        "password_hash": pwd_hash,
+        "first_name": first_name.strip(),
+        "last_name": last_name.strip(),
+        "full_name": resolved_full,
+        "phone": phone.strip(),
+        "organization_name": organization_name.strip(),
+        "industry": industry.strip(),
+        "organization_size": organization_size.strip(),
+        "primary_country": primary_country,
+        "default_currency": default_currency,
+        "timezone": timezone_str.strip() or "UTC",
+        "website": website.strip(),
+    }
+    expires_at = datetime.now(timezone.utc) + timedelta(seconds=s.otp_ttl_seconds)
+
+    # Idempotent: update existing unverified pending registration rather than creating duplicates
+    existing_ev = (
+        await db.execute(
+            select(EmailVerification)
+            .where(EmailVerification.email == norm_email, EmailVerification.verified_at.is_(None))
+            .order_by(EmailVerification.created_at.desc())
+        )
+    ).scalars().first()
+    if existing_ev:
+        existing_ev.otp_hash = hmac_digest(otp)
+        existing_ev.pending_payload = payload
+        existing_ev.attempts = 0
+        existing_ev.expires_at = expires_at
+    else:
+        db.add(
+            EmailVerification(
+                email=norm_email,
+                otp_hash=hmac_digest(otp),
+                pending_payload=payload,
+                expires_at=expires_at,
+            )
+        )
     await record_audit(
         db,
         tenant_id=None,
@@ -197,7 +238,14 @@ async def verify_email_and_provision_org(
         await db.flush()
         raise HTTPException(status_code=400, detail="Invalid verification code")
 
-    ev.verified_at = now
+    # Atomic single-use claim to prevent concurrent verification race conditions
+    claim = await db.execute(
+        update(EmailVerification)
+        .where(EmailVerification.id == ev.id, EmailVerification.verified_at.is_(None))
+        .values(verified_at=now)
+    )
+    if claim.rowcount == 0:
+        raise HTTPException(status_code=409, detail="Verification token already used")
     payload = ev.pending_payload
 
     # Idempotency check
@@ -210,15 +258,22 @@ async def verify_email_and_provision_org(
     org = Organization(
         name=payload["organization_name"],
         slug=_slugify(payload["organization_name"]),
-        primary_country=payload["primary_country"],
-        default_currency=payload["default_currency"],
+        primary_country=payload.get("primary_country", "US"),
+        default_currency=payload.get("default_currency", "USD"),
+        industry=payload.get("industry", ""),
+        organization_size=payload.get("organization_size", ""),
+        timezone=payload.get("timezone", "UTC"),
+        website=payload.get("website", ""),
     )
     db.add(org)
     await db.flush()
 
     user = User(
         email=norm_email,
+        first_name=payload.get("first_name", ""),
+        last_name=payload.get("last_name", ""),
         full_name=payload["full_name"],
+        phone=payload.get("phone", ""),
         password_hash=payload["password_hash"],
         email_verified=True,
         status="active",
@@ -298,6 +353,8 @@ async def login_user(
     password: str,
     tenant_id: str | None,
     totp_code: str | None,
+    recovery_code: str | None = None,
+    remember_device: bool = False,
     ip_address: str,
     user_agent: str,
 ) -> tuple[dict, str]:
@@ -317,7 +374,7 @@ async def login_user(
 
     if user.status != "active" or not user.email_verified:
         db.add(LoginAttempt(email=norm_email, ip_address=ip_address, user_agent=user_agent[:512], success=False, failure_reason="inactive_or_unverified"))
-        raise HTTPException(status_code=403, detail="Account is inactive or email not verified")
+        raise HTTPException(status_code=401, detail="Invalid email or password")
 
     valid_pwd, needs_rehash = verify_password(password, user.password_hash)
     if not valid_pwd:
@@ -346,34 +403,67 @@ async def login_user(
     user.locked_until = None
     user.last_login_at = now
 
-    # Resolve tenant membership
+    # Resolve tenant membership(s)
     mem_stmt = select(OrganizationMembership).where(
         OrganizationMembership.user_id == user.id,
         OrganizationMembership.status == "active",
     )
     if tenant_id:
         mem_stmt = mem_stmt.where(OrganizationMembership.tenant_id == tenant_id)
-    membership = (await db.execute(mem_stmt)).scalars().first()
-    if not membership:
+    memberships = (await db.execute(mem_stmt)).scalars().all()
+    if not memberships:
         raise HTTPException(status_code=403, detail="No active organization membership found")
 
-    role_codes, _ = await resolve_user_permissions(db, tenant_id=membership.tenant_id, user_id=user.id)
-
-    # Check MFA requirement
+    # Check MFA requirement before org selection or session creation
     mfa_cfg = (
         await db.execute(select(MFAConfiguration).where(MFAConfiguration.user_id == user.id))
     ).scalar_one_or_none()
     mfa_verified = False
     if mfa_cfg and mfa_cfg.is_enabled:
-        if not totp_code:
-            raise HTTPException(status_code=403, detail="MFA verification required", headers={"X-MFA-Required": "true"})
-        ok, step = verify_totp_code(mfa_cfg.encrypted_secret, totp_code, mfa_cfg.last_used_totp_step)
-        if not ok:
-            mfa_cfg.failed_attempts += 1
-            raise HTTPException(status_code=401, detail="Invalid MFA code")
-        mfa_cfg.last_used_totp_step = step
-        mfa_cfg.failed_attempts = 0
-        mfa_verified = True
+        if recovery_code:
+            rc_hash = hmac_digest(recovery_code.strip().upper())
+            rc = (
+                await db.execute(
+                    select(MFARecoveryCode).where(
+                        MFARecoveryCode.user_id == user.id,
+                        MFARecoveryCode.code_hash == rc_hash,
+                        MFARecoveryCode.used_at.is_(None),
+                    )
+                )
+            ).scalar_one_or_none()
+            if not rc:
+                raise HTTPException(status_code=401, detail="Invalid MFA recovery code")
+            rc.used_at = now
+            mfa_verified = True
+        else:
+            if not totp_code:
+                raise HTTPException(status_code=403, detail="MFA verification required", headers={"X-MFA-Required": "true"})
+            ok, step = verify_totp_code(mfa_cfg.encrypted_secret, totp_code, mfa_cfg.last_used_totp_step)
+            if not ok:
+                mfa_cfg.failed_attempts += 1
+                raise HTTPException(status_code=401, detail="Invalid MFA code")
+            mfa_cfg.last_used_totp_step = step
+            mfa_cfg.failed_attempts = 0
+            mfa_verified = True
+
+    if not tenant_id and len(memberships) > 1:
+        org_ids = [m.tenant_id for m in memberships]
+        orgs = (
+            await db.execute(
+                select(Organization).where(Organization.id.in_(org_ids), Organization.status == "active")
+            )
+        ).scalars().all()
+        return {
+            "requires_org_selection": True,
+            "organizations": [{"id": o.id, "name": o.name, "slug": o.slug} for o in orgs],
+        }, ""
+
+    membership = memberships[0]
+    org = (await db.execute(select(Organization).where(Organization.id == membership.tenant_id))).scalar_one()
+    if org.status != "active" or org.deleted_at is not None:
+        raise HTTPException(status_code=403, detail="Organization is inactive")
+
+    role_codes, permissions = await resolve_user_permissions(db, tenant_id=membership.tenant_id, user_id=user.id)
 
     sess = UserSession(
         tenant_id=membership.tenant_id,
@@ -394,6 +484,7 @@ async def login_user(
     db.add(family)
     await db.flush()
 
+    refresh_ttl = s.refresh_token_ttl_seconds if remember_device else min(s.refresh_token_ttl_seconds, 86400)
     raw_refresh = generate_opaque_token(48)
     db.add(
         RefreshToken(
@@ -401,7 +492,7 @@ async def login_user(
             tenant_id=membership.tenant_id,
             user_id=user.id,
             token_hash=hmac_digest(raw_refresh),
-            expires_at=now + timedelta(seconds=s.refresh_token_ttl_seconds),
+            expires_at=now + timedelta(seconds=refresh_ttl),
         )
     )
 
@@ -437,6 +528,11 @@ async def login_user(
         "expires_in": s.access_token_ttl_seconds,
         "session_id": sess.id,
         "tenant_id": membership.tenant_id,
+        "roles": sorted(role_codes),
+        "permissions": sorted(permissions),
+        "is_owner": membership.is_owner,
+        "onboarding_completed": org.onboarding_completed,
+        "mfa_verified": mfa_verified,
         "mfa_required_for_role": bool(role_codes & MFA_REQUIRED_ROLES) and not mfa_verified,
     }, raw_refresh
 
@@ -489,8 +585,34 @@ async def refresh_session_tokens(
     sess = (
         await db.execute(select(UserSession).where(UserSession.id == family.session_id))
     ).scalar_one_or_none()
-    if not sess or sess.revoked_at is not None or sess.expires_at.replace(tzinfo=timezone.utc) <= now:
+    if (
+        not sess
+        or sess.revoked_at is not None
+        or sess.expires_at.replace(tzinfo=timezone.utc) <= now
+        or (sess.last_activity_at.replace(tzinfo=timezone.utc) + timedelta(seconds=s.idle_session_ttl_seconds)) <= now
+    ):
         raise HTTPException(status_code=401, detail="Session expired or revoked")
+
+    # Atomic single-use claim to prevent concurrent refresh race conditions
+    claim = await db.execute(
+        update(RefreshToken)
+        .where(
+            RefreshToken.id == rt.id,
+            RefreshToken.used_at.is_(None),
+            RefreshToken.revoked_at.is_(None),
+        )
+        .values(used_at=now)
+    )
+    if claim.rowcount == 0:
+        family.is_revoked = True
+        family.revoked_reason = "concurrent_refresh_reuse"
+        await db.execute(
+            update(UserSession)
+            .where(UserSession.id == family.session_id)
+            .values(revoked_at=now, revocation_reason="concurrent_refresh_reuse")
+        )
+        await db.commit()
+        raise HTTPException(status_code=401, detail="Refresh token reuse detected; session revoked")
 
     user = (await db.execute(select(User).where(User.id == rt.user_id))).scalar_one()
     membership = (
@@ -502,7 +624,7 @@ async def refresh_session_tokens(
         )
     ).scalar_one()
 
-    rt.used_at = now
+    sess.last_activity_at = now
     new_raw_refresh = generate_opaque_token(48)
     db.add(
         RefreshToken(

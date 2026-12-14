@@ -204,3 +204,111 @@ def test_ai_agent_service_account_and_api_key(iam_client: TestClient):
 
     org_res = iam_client.get("/api/p2/organization", headers={"X-API-Key": raw_key})
     assert org_res.status_code == 200
+
+
+def test_registration_consent_and_idempotency(iam_client: TestClient):
+    r_no_terms = iam_client.post(
+        "/api/p2/auth/register",
+        json={
+            "email": "no_terms@acme.com",
+            "password": "Correct-Horse-Battery-Staple-2026!",
+            "first_name": "Jane",
+            "last_name": "Doe",
+            "organization_name": "NoTerms Org",
+            "accepted_terms": False,
+            "accepted_privacy": True,
+        },
+    )
+    assert r_no_terms.status_code == 422
+
+    # Idempotent retry before verification updates pending registration without error
+    payload = {
+        "email": "idem@acme.com",
+        "password": "Correct-Horse-Battery-Staple-2026!",
+        "first_name": "Jane",
+        "last_name": "Doe",
+        "organization_name": "Idem Org",
+        "industry": "Technology",
+        "organization_size": "51-200",
+        "timezone": "America/New_York",
+        "accepted_terms": True,
+        "accepted_privacy": True,
+    }
+    assert iam_client.post("/api/p2/auth/register", json=payload).status_code == 202
+    assert iam_client.post("/api/p2/auth/register", json=payload).status_code == 202
+
+    otp = _extract_otp(get_memory_email_transport().outbox[-1].body)
+    v1 = iam_client.post("/api/p2/auth/verify-email", json={"email": "idem@acme.com", "otp": otp})
+    assert v1.status_code == 201
+    # Replay of same OTP must fail
+    v2 = iam_client.post("/api/p2/auth/verify-email", json={"email": "idem@acme.com", "otp": otp})
+    assert v2.status_code == 400
+
+
+def test_invitation_blocks_owner_and_agent_roles_and_supports_existing_user(iam_client: TestClient):
+    org1, _, tok1, _ = _register_and_login_owner(iam_client, email="inv_o1@org1.com", org_name="Inv Org 1")
+    org2, _, tok2, _ = _register_and_login_owner(iam_client, email="inv_o2@org2.com", org_name="Inv Org 2")
+    h1 = {"Authorization": f"Bearer {tok1}"}
+    h2 = {"Authorization": f"Bearer {tok2}"}
+
+    # Cannot invite ORG_OWNER or AI Agent
+    assert iam_client.post("/api/p2/invitations", headers=h1, json={"email": "bad1@org1.com", "role_code": "ORG_OWNER"}).status_code == 403
+    assert iam_client.post("/api/p2/invitations", headers=h1, json={"email": "bad2@org1.com", "role_code": "AGENT_PAYROLL"}).status_code == 403
+
+    # Invite EMPLOYEE to Org 1
+    inv1 = iam_client.post(
+        "/api/p2/invitations",
+        headers=h1,
+        json={"email": "emp@shared.com", "first_name": "Emp", "last_name": "One", "role_code": "EMPLOYEE", "department": "Engineering"},
+    )
+    assert inv1.status_code == 201
+    # Duplicate pending invitation rejected with 409
+    assert iam_client.post("/api/p2/invitations", headers=h1, json={"email": "emp@shared.com", "role_code": "EMPLOYEE"}).status_code == 409
+
+    tok_inv1 = get_memory_email_transport().outbox[-1].body.split("token: ")[-1].strip()
+    acc1 = iam_client.post("/api/p2/invitations/accept", json={"token": tok_inv1, "password": "Employee-Strong-Password-2026!"})
+    assert acc1.status_code == 201
+
+    # Invite same existing user to Org 2 as MANAGER
+    inv2 = iam_client.post("/api/p2/invitations", headers=h2, json={"email": "emp@shared.com", "role_code": "MANAGER"})
+    assert inv2.status_code == 201
+    tok_inv2 = get_memory_email_transport().outbox[-1].body.split("token: ")[-1].strip()
+    acc2 = iam_client.post("/api/p2/invitations/accept", json={"token": tok_inv2, "password": "Employee-Strong-Password-2026!"})
+    assert acc2.status_code == 201
+
+    # Multi-org login without tenant_id returns org selection
+    login_multi = iam_client.post("/api/p2/auth/login", json={"email": "emp@shared.com", "password": "Employee-Strong-Password-2026!"})
+    assert login_multi.status_code == 200
+    assert login_multi.json()["requires_org_selection"] is True
+    assert len(login_multi.json()["organizations"]) == 2
+
+    # Login with explicit tenant_id succeeds
+    login_org2 = iam_client.post("/api/p2/auth/login", json={"email": "emp@shared.com", "password": "Employee-Strong-Password-2026!", "tenant_id": org2})
+    assert login_org2.status_code == 200
+    assert "MANAGER" in login_org2.json()["roles"]
+
+
+def test_organization_onboarding_and_last_owner_role_protection(iam_client: TestClient):
+    _, owner_id, tok, _ = _register_and_login_owner(iam_client, email="onb@acme.com", org_name="Onboard Org")
+    headers = {"Authorization": f"Bearer {tok}"}
+
+    ob_get = iam_client.get("/api/p2/organization/onboarding", headers=headers)
+    assert ob_get.status_code == 200
+    assert ob_get.json()["onboarding_completed"] is False
+
+    ob_put = iam_client.put(
+        "/api/p2/organization/onboarding",
+        headers=headers,
+        json={"industry": "FinTech", "onboarding_data": {"workweek": "mon-fri", "financial_year_start": "04-01"}},
+    )
+    assert ob_put.status_code == 200
+
+    ob_done = iam_client.post("/api/p2/organization/onboarding/complete", headers=headers)
+    assert ob_done.status_code == 200
+    assert ob_done.json()["onboarding_completed"] is True
+
+    # Cannot remove ORG_OWNER role from last active owner
+    roles = iam_client.get(f"/api/p2/users/{owner_id}/roles", headers=headers).json()
+    owner_role_id = next(r["id"] for r in roles if r["code"] == "ORG_OWNER")
+    rem = iam_client.delete(f"/api/p2/users/{owner_id}/roles/{owner_role_id}", headers=headers)
+    assert rem.status_code == 400

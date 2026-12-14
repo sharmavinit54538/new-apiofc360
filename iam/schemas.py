@@ -12,10 +12,19 @@ class StrictSchema(BaseModel):
 class RegisterRequest(StrictSchema):
     email: EmailStr
     password: str = Field(min_length=15, max_length=128)
-    full_name: str = Field(min_length=1, max_length=200)
+    first_name: str = Field(default="", max_length=100)
+    last_name: str = Field(default="", max_length=100)
+    full_name: str = Field(default="", max_length=200)
+    phone: str = Field(default="", max_length=32)
     organization_name: str = Field(min_length=2, max_length=200)
+    industry: str = Field(default="", max_length=100)
+    organization_size: str = Field(default="", max_length=50)
     primary_country: str = Field(default="US", pattern=r"^[A-Z]{2}$")
     default_currency: str = Field(default="USD", pattern=r"^[A-Z]{3}$")
+    timezone: str = Field(default="UTC", max_length=64)
+    website: str = Field(default="", max_length=255)
+    accepted_terms: bool = True
+    accepted_privacy: bool = True
 
 
 class VerifyEmailRequest(StrictSchema):
@@ -32,6 +41,8 @@ class LoginRequest(StrictSchema):
     password: str = Field(min_length=1, max_length=128)
     tenant_id: str | None = None
     totp_code: str | None = None
+    recovery_code: str | None = None
+    remember_device: bool = False
 
 
 class RefreshRequest(StrictSchema):
@@ -95,25 +106,49 @@ class TransferOwnershipRequest(StrictSchema):
 
 class UserCreateRequest(StrictSchema):
     email: EmailStr
-    full_name: str = Field(min_length=1, max_length=200)
+    first_name: str = Field(default="", max_length=100)
+    last_name: str = Field(default="", max_length=100)
+    full_name: str = Field(default="", max_length=200)
     password: str = Field(min_length=15, max_length=128)
     role_codes: list[str] = Field(min_length=1)
+    department: str = Field(default="", max_length=100)
+    reporting_manager_id: str | None = None
 
 
 class UserUpdateRequest(StrictSchema):
+    first_name: str | None = Field(default=None, max_length=100)
+    last_name: str | None = Field(default=None, max_length=100)
     full_name: str | None = Field(default=None, min_length=1, max_length=200)
+    department: str | None = Field(default=None, max_length=100)
+    reporting_manager_id: str | None = None
 
 
 class InvitationCreateRequest(StrictSchema):
     email: EmailStr
+    first_name: str = Field(default="", max_length=100)
+    last_name: str = Field(default="", max_length=100)
     role_code: str = Field(min_length=2, max_length=64)
+    department: str = Field(default="", max_length=100)
+    reporting_manager_id: str | None = None
     access_scopes: list[dict[str, str]] = Field(default_factory=list)
+    expires_in_hours: int | None = Field(default=None, ge=1, le=720)
 
 
 class InvitationAcceptRequest(StrictSchema):
     token: str = Field(min_length=10, max_length=256)
-    full_name: str = Field(min_length=1, max_length=200)
+    first_name: str = Field(default="", max_length=100)
+    last_name: str = Field(default="", max_length=100)
+    full_name: str = Field(default="", max_length=200)
     password: str = Field(min_length=15, max_length=128)
+
+
+class OnboardingUpdateRequest(StrictSchema):
+    onboarding_data: dict[str, Any] = Field(default_factory=dict)
+    organization_name: str | None = Field(default=None, min_length=2, max_length=200)
+    industry: str | None = Field(default=None, max_length=100)
+    organization_size: str | None = Field(default=None, max_length=50)
+    timezone: str | None = Field(default=None, max_length=64)
+    website: str | None = Field(default=None, max_length=255)
 
 
 class RoleCreateRequest(StrictSchema):

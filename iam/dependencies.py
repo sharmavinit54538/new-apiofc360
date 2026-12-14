@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from fastapi import Depends, Header, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 import jwt
 
 from payroll.db import session as db_session
+from iam.config import get_iam_settings
 from iam.models import (
     APIKey,
     Organization,
@@ -122,7 +123,7 @@ async def get_current_principal(
         ).scalar_one_or_none()
         if not sa or sa.status != "active":
             raise HTTPException(status_code=401, detail="Service account inactive")
-        role_perms = claims.get("scopes", [])
+        role_perms = set(claims.get("scopes", [])) & set(sa.allowed_scopes or [])
         return AuthenticatedPrincipal(
             user_id=sa.id,
             tenant_id=tenant_id,
@@ -166,11 +167,13 @@ async def get_current_principal(
             )
         )
     ).scalar_one_or_none()
+    s = get_iam_settings()
     now = datetime.now(timezone.utc)
     if (
         not sess
         or sess.revoked_at is not None
         or sess.expires_at.replace(tzinfo=timezone.utc) <= now
+        or (sess.last_activity_at.replace(tzinfo=timezone.utc) + timedelta(seconds=s.idle_session_ttl_seconds)) <= now
     ):
         raise HTTPException(status_code=401, detail="Session expired or revoked")
 
