@@ -120,6 +120,9 @@ def _clear_refresh_cookie(response: Response) -> None:
         key=REFRESH_COOKIE_NAME,
         path="/api/p2/auth",
         domain=s.cookie_domain,
+        httponly=True,
+        secure=s.cookie_secure,
+        samesite=s.cookie_samesite,
     )
 
 

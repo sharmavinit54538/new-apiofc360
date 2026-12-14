@@ -3,6 +3,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /srv/p2
 COPY pyproject.toml ./
 COPY payroll ./payroll
+COPY iam ./iam
+COPY workforce ./workforce
+COPY hros ./hros
 RUN pip install --no-cache-dir . && useradd --create-home --uid 10001 payroll
 COPY alembic.ini ./
 COPY alembic ./alembic

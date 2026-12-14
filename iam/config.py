@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 from functools import lru_cache
+from urllib.parse import urlsplit
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives import serialization
 from cryptography.fernet import Fernet
@@ -116,12 +117,24 @@ def get_iam_settings() -> IAMSettings:
         if not hmac_secret:
             hmac_secret = dev_hmac
 
-    cors_raw = os.environ.get(
-        "P2_CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000"
-    )
-    cors_origins = tuple(o.strip() for o in cors_raw.split(",") if o.strip())
-    if is_prod and ("*" in cors_origins or not cors_origins):
-        raise RuntimeError("Wildcard or empty CORS origins are forbidden in production")
+    local_origins = "http://localhost:8080,http://127.0.0.1:8080,http://localhost:3000,http://127.0.0.1:3000"
+    cors_raw = os.environ.get("P2_CORS_ORIGINS", "" if is_prod else local_origins)
+    cors_origins = tuple(o.strip().rstrip("/") for o in cors_raw.split(",") if o.strip())
+    if not cors_origins:
+        raise RuntimeError("P2_CORS_ORIGINS must contain explicit origins")
+    for origin in cors_origins:
+        url = urlsplit(origin)
+        if (url.scheme not in ("http", "https") or not url.hostname or "*" in origin
+                or url.username is not None or origin != f"{url.scheme}://{url.netloc}"
+                or (is_prod and url.scheme != "https")):
+            raise RuntimeError("Invalid P2_CORS_ORIGINS entry")
+
+    secure = _env_bool("P2_COOKIE_SECURE", is_prod)
+    samesite = os.environ.get("P2_COOKIE_SAMESITE", "lax").strip().lower()
+    if samesite not in {"strict", "lax", "none"}:
+        raise RuntimeError("Invalid P2_COOKIE_SAMESITE")
+    if not secure and (is_prod or samesite == "none"):
+        raise RuntimeError("Production and SameSite=None require secure cookies")
 
     hosts_raw = os.environ.get("P2_TRUSTED_HOSTS", "localhost,127.0.0.1,testserver")
     trusted_hosts = tuple(h.strip() for h in hosts_raw.split(",") if h.strip())
@@ -146,9 +159,9 @@ def get_iam_settings() -> IAMSettings:
         totp_encryption_key=totp_key,
         token_hmac_secret=hmac_secret,
         redis_url=os.environ.get("P2_REDIS_URL", "redis://localhost:6379/1"),
-        cookie_secure=_env_bool("P2_COOKIE_SECURE", is_prod),
-        cookie_samesite=os.environ.get("P2_COOKIE_SAMESITE", "lax"),
-        cookie_domain=os.environ.get("P2_COOKIE_DOMAIN") or None,
+        cookie_secure=secure,
+        cookie_samesite=samesite,
+        cookie_domain=os.environ.get("P2_COOKIE_DOMAIN", "").strip() or None,
         cors_allowed_origins=cors_origins,
         trusted_hosts=trusted_hosts,
         email_provider=os.environ.get("P2_EMAIL_PROVIDER", "memory" if not is_prod else "smtp"),

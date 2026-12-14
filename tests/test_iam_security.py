@@ -312,3 +312,27 @@ def test_organization_onboarding_and_last_owner_role_protection(iam_client: Test
     owner_role_id = next(r["id"] for r in roles if r["code"] == "ORG_OWNER")
     rem = iam_client.delete(f"/api/p2/users/{owner_id}/roles/{owner_role_id}", headers=headers)
     assert rem.status_code == 400
+
+
+def test_cors_preflight_and_unauthorized_origin_rejection(iam_client: TestClient):
+    ok_preflight = iam_client.options(
+        "/api/p2/auth/register",
+        headers={
+            "Origin": "http://localhost:8080",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "Content-Type",
+        },
+    )
+    assert ok_preflight.status_code == 200
+    assert ok_preflight.headers.get("access-control-allow-origin") == "http://localhost:8080"
+    assert ok_preflight.headers.get("access-control-allow-credentials") == "true"
+
+    bad_preflight = iam_client.options(
+        "/api/p2/auth/register",
+        headers={
+            "Origin": "https://evil.example.com",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "Content-Type",
+        },
+    )
+    assert "access-control-allow-origin" not in bad_preflight.headers

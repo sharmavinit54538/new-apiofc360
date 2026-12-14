@@ -1,14 +1,14 @@
 """IAM Enterprise Identity, RBAC, ABAC, MFA, Sessions & Audit tables
 
 Revision ID: p2_0003_iam_enterprise
-Revises: p2_0002_simulation
+Revises: p2_0002
 Create Date: 2026-12-06
 """
 from alembic import op
 import sqlalchemy as sa
 
 revision = "p2_0003_iam_enterprise"
-down_revision = "p2_0002_simulation"
+down_revision = "p2_0002"
 branch_labels = None
 depends_on = None
 

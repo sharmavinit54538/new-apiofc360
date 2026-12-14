@@ -3,7 +3,7 @@ uvicorn>=0.30,<1
 sqlalchemy[asyncio]>=2.0,<2.1
 asyncpg>=0.30,<1
 alembic>=1.14,<2
-pydantic>=2.10,<3
+pydantic[email]>=2.10,<3
 PyJWT[crypto]>=2.10,<3
 pycountry==24.6.1
 Babel>=2.17,<3

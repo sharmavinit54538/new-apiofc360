@@ -23,20 +23,37 @@ from payroll.accounting import journal_preview
 from payroll.documents import payslip_preview
 from uuid import UUID
 
-app=FastAPI(title='OFC360 Phase 2 Payroll & Enterprise IAM',version='0.2.0')
 _iam_cfg = get_iam_settings()
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=list(_iam_cfg.cors_allowed_origins),
-    allow_credentials=True,
-    allow_methods=['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allow_headers=['Authorization', 'Content-Type', 'X-API-Key', 'X-CSRF-Token', 'Idempotency-Key'],
-)
+
+
+class PayrollAPI(FastAPI):
+    def build_middleware_stack(self):
+        # ServerErrorMiddleware sits outside add_middleware, including for Exception handlers.
+        return CORSMiddleware(
+            super().build_middleware_stack(),
+            allow_origins=_iam_cfg.cors_allowed_origins,
+            allow_credentials=True,
+            allow_methods=['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+            allow_headers=['Authorization', 'Content-Type', 'X-API-Key', 'X-CSRF-Token', 'Idempotency-Key'],
+            expose_headers=['X-MFA-Required', 'Retry-After', 'X-Correlation-ID'],
+        )
+
+
+app = PayrollAPI(title='OFC360 Phase 2 Payroll & Enterprise IAM', version='0.2.0')
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(_iam_cfg.trusted_hosts))
 
 @app.middleware('http')
 async def security_headers_middleware(request: Request, call_next):
-    response = await call_next(request)
+    # CORS alone cannot stop a simple cross-origin POST from rotating a cookie.
+    origins = request.headers.getlist("origin")
+    if request.method not in {"GET", "HEAD", "OPTIONS"} and (
+        (origins and (len(origins) != 1 or origins[0] not in _iam_cfg.cors_allowed_origins))
+        or (not origins and request.headers.get("sec-fetch-site") == "cross-site")
+    ):
+        response = JSONResponse(status_code=403, content={"detail": "Untrusted request origin"})
+    else:
+        response = await call_next(request)
+    response.headers['Cache-Control'] = 'no-store'
     response.headers['X-Content-Type-Options'] = 'nosniff'
     response.headers['X-Frame-Options'] = 'DENY'
     response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
@@ -57,6 +74,10 @@ Actor=Annotated[Principal,Depends(principal)]
 DB=Annotated[AsyncSession,Depends(session,scope="function")]
 @app.exception_handler(ValueError)
 async def value_error(request,exc): return JSONResponse(status_code=422,content={'detail':'invalid calculation inputs or unsupported scope'})
+@app.exception_handler(Exception)
+async def unhandled_error(request: Request, exc: Exception):
+    return JSONResponse(status_code=500, content={'detail': 'internal server error'},
+                        headers={'Cache-Control': 'no-store'})
 @app.get('/health/live')
 def live(): return {'status':'alive','live_payroll_enabled':False}
 @app.get('/health/ready')
@@ -149,12 +170,6 @@ def payment_preview(data:Batch,p:Actor):
 @app.post(P+'/payments/reconciliation-preview')
 def payment_reconciliation(data:Reconciliation,p:Actor):
     p.require('preview:compute'); return financial_json(reconcile_preview(data))
-
-@app.middleware('http')
-async def no_cache(request,call_next):
-    response=await call_next(request)
-    response.headers['Cache-Control']='no-store'
-    return response
 
 from payroll.domain import DraftTaxRequest,draft_tax_preview
 @app.post(P+'/rules/draft-preview')
