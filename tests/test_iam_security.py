@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import os
 import re
+from uuid import uuid4
 import pyotp
 import pytest
 from fastapi.testclient import TestClient
@@ -336,3 +338,190 @@ def test_cors_preflight_and_unauthorized_origin_rejection(iam_client: TestClient
         },
     )
     assert "access-control-allow-origin" not in bad_preflight.headers
+
+
+@pytest.mark.parametrize("origin", ["http://localhost:8080", "http://127.0.0.1:8080"])
+@pytest.mark.parametrize("endpoint", ["register", "refresh", "logout"])
+def test_browser_preflight_without_session(origin, endpoint):
+    with TestClient(app) as client:
+        r = client.options(f"/api/p2/auth/{endpoint}", headers={
+            "Origin": origin,
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "authorization,content-type,x-csrf-token",
+        })
+        assert r.status_code == 200
+        assert r.headers["access-control-allow-origin"] == origin
+        assert r.headers["access-control-allow-credentials"] == "true"
+        assert "Origin" in r.headers["vary"]
+        assert "set-cookie" not in r.headers
+
+
+def test_cors_unhandled_database_error(monkeypatch):
+    # Exercise a real failed database dependency without connecting to any database.
+    from payroll.db import engine
+    monkeypatch.delenv("P2_DATABASE_URL", raising=False)
+    engine.cache_clear()
+    origin = "http://localhost:8080"
+    with TestClient(app, raise_server_exceptions=False) as client:
+        r = client.post("/api/p2/auth/refresh", headers={"Origin": origin})
+        assert r.status_code == 500
+        assert r.json() == {"detail": "internal server error"}
+        assert r.headers["access-control-allow-origin"] == origin
+        assert r.headers["access-control-allow-credentials"] == "true"
+        assert r.headers["cache-control"] == "no-store"
+
+
+@pytest.fixture(params=["sqlite", "postgres"])
+def browser_client(request, monkeypatch):
+    if request.param == "sqlite":
+        yield request.getfixturevalue("iam_client")
+        return
+
+    from sqlalchemy.engine import make_url
+    from payroll.db import engine
+    url = os.getenv("P2_TEST_DATABASE_URL")
+    if not url:
+        pytest.skip("disposable PostgreSQL not configured")
+    assert make_url(url).database == "ofc360_payroll_p2_test"
+    monkeypatch.setenv("P2_DATABASE_URL", url)
+    monkeypatch.setenv("P2_EMAIL_PROVIDER", "memory")
+    engine.cache_clear()
+    rate_limiter.reset_local()
+    with TestClient(app) as client:
+        try:
+            yield client
+        finally:
+            client.portal.call(engine().dispose)
+            engine.cache_clear()
+
+
+def test_cookie_lifecycle_and_error_cors(browser_client):
+    iam_client = browser_client
+    origin = "http://localhost:8080"
+    iam_client.headers.update({"Origin": origin})
+
+    def check(response, status):
+        assert response.status_code == status
+        assert response.headers["access-control-allow-origin"] == origin
+        assert response.headers["access-control-allow-credentials"] == "true"
+        assert "X-MFA-Required" in response.headers["access-control-expose-headers"]
+
+    auth = "/api/p2/auth/"
+    credentials = {"email": f"verify-{uuid4().hex}@example.com", "password": "Correct-Horse-Battery-Staple-2026!"}
+    check(iam_client.post(auth + "refresh"), 401)
+    check(iam_client.post(auth + "register", json={}), 422)
+    check(iam_client.post(auth + "register", json={
+        **credentials, "organization_name": "Verification", "full_name": "Owner",
+    }), 202)
+    check(iam_client.post(auth + "login", json=credentials), 401)
+    otp = _extract_otp(get_memory_email_transport().outbox[-1].body)
+    verified = iam_client.post(auth + "verify-email", json={"email": credentials["email"], "otp": otp})
+    check(verified, 201)
+    assert verified.json()["role"] == "ORG_OWNER"
+    check(iam_client.post(auth + "login", json={**credentials, "password": "wrong"}), 401)
+    login = iam_client.post(auth + "login", json=credentials)
+    check(login, 200)
+    cookie = login.headers["set-cookie"].lower()
+    assert "httponly" in cookie and "path=/api/p2/auth" in cookie and "samesite=lax" in cookie
+    assert "domain=" not in cookie and "secure" not in cookie.split(";", 1)[1]
+    for untrusted in ("null", "https://evil.example.com", "http://localhost:8080.evil.test"):
+        denied = iam_client.post(auth + "refresh", headers={"Origin": untrusted})
+        assert denied.status_code == 403 and "access-control-allow-origin" not in denied.headers
+        assert "set-cookie" not in denied.headers
+    rotated = iam_client.post(auth + "refresh")
+    check(rotated, 200)
+    assert rotated.cookies["p2_refresh_token"] != login.cookies["p2_refresh_token"]
+    bearer = {"Authorization": "Bearer " + rotated.json()["access_token"]}
+    check(iam_client.post("/api/p2/invitations", headers=bearer,
+                          json={"email": "another@example.com", "role_code": "ORG_OWNER"}), 403)
+    logout = iam_client.post(auth + "logout", headers=bearer)
+    check(logout, 200)
+    assert "Max-Age=0" in logout.headers["set-cookie"]
+    assert "p2_refresh_token" not in iam_client.cookies
+    check(iam_client.get(auth + "me", headers=bearer), 401)
+    check(iam_client.post(auth + "refresh"), 401)
+
+
+def test_expired_session_rejects_bearer_and_refresh(iam_client, monkeypatch):
+    monkeypatch.setenv("P2_ABSOLUTE_SESSION_TTL", "0")
+    _, _, token, _ = _register_and_login_owner(iam_client)
+    assert iam_client.get("/api/p2/auth/me", headers={"Authorization": f"Bearer {token}"}).status_code == 401
+    assert iam_client.post("/api/p2/auth/refresh").status_code == 401
+
+
+def test_all_existing_non_owner_roles(browser_client):
+    iam_client = browser_client
+    suffix = uuid4().hex[:16]
+    _, _, owner, password = _register_and_login_owner(iam_client, f"owner-{suffix}@example.com", f"Org {suffix}")
+    headers = {"Authorization": f"Bearer {owner}"}
+    roles = iam_client.get("/api/p2/roles", headers=headers).json()
+    checked = set()
+    for role in roles:
+        code = role["code"]
+        if code == "ORG_OWNER":
+            continue
+        if role["is_ai_agent"]:
+            account = iam_client.post("/api/p2/service-accounts", headers=headers,
+                                      json={"name": code, "role_code": code})
+            assert account.status_code == 201, code
+            login = iam_client.post("/api/p2/service-accounts/token", json={
+                k: account.json()[k] for k in ("client_id", "client_secret")
+            })
+        else:
+            credentials = {"email": f"{code.lower()}-{suffix}@example.com", "password": password}
+            account = iam_client.post("/api/p2/users", headers=headers, json={
+                **credentials, "full_name": code, "role_codes": [code],
+            })
+            assert account.status_code == 201, code
+            login = iam_client.post("/api/p2/auth/login", json=credentials)
+        assert login.status_code == 200, code
+        me = iam_client.get("/api/p2/auth/me", headers={"Authorization": "Bearer " + login.json()["access_token"]})
+        assert me.status_code == 200 and me.json()["roles"] == [code], code
+        assert not me.json()["is_owner"]
+        checked.add(code)
+    assert len(checked) == 27
+
+
+def test_cookie_and_origin_config(monkeypatch):
+    from iam.config import get_iam_settings
+    from iam.router import _set_refresh_cookie, _clear_refresh_cookie
+    from fastapi import Response
+    import secrets
+
+    monkeypatch.setenv("P2_CORS_ORIGINS", "*")
+    with pytest.raises(RuntimeError, match="CORS"):
+        get_iam_settings()
+    monkeypatch.setenv("P2_CORS_ORIGINS", "https://app.example.com/")
+    monkeypatch.setenv("P2_COOKIE_SECURE", "false")
+    monkeypatch.setenv("P2_COOKIE_SAMESITE", "none")
+    with pytest.raises(RuntimeError, match="secure"):
+        get_iam_settings()
+    monkeypatch.setenv("P2_COOKIE_SECURE", "true")
+    assert get_iam_settings().cors_allowed_origins == ("https://app.example.com",)
+    response = Response()
+    _set_refresh_cookie(response, secrets.token_urlsafe())
+    _clear_refresh_cookie(response)
+    for cookie in response.headers.getlist("set-cookie"):
+        assert "Secure" in cookie and "HttpOnly" in cookie and "SameSite=none" in cookie
+
+
+def test_development_mail_delivery_and_otp_attempt_limit(iam_client, monkeypatch, tmp_path):
+    from email import policy
+    from email.parser import BytesParser
+    monkeypatch.setenv("P2_EMAIL_PROVIDER", "local")
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    email = "attempts@example.com"
+    registration = iam_client.post("/api/p2/auth/register", json={
+        "email": email, "organization_name": "Verification", "full_name": "Owner",
+        "password": "Correct-Horse-Battery-Staple-2026!",
+    })
+    assert registration.status_code == 202
+    message, = (tmp_path / "OFC360" / "outbox").glob("*.eml")
+    mail = BytesParser(policy=policy.default).parsebytes(message.read_bytes())
+    assert mail["To"] == email
+    otp = _extract_otp(mail.get_content())
+    assert otp not in registration.text
+    wrong = str((int(otp[0]) + 1) % 10) + otp[1:]
+    for _ in range(5):
+        assert iam_client.post("/api/p2/auth/verify-email", json={"email": email, "otp": wrong}).status_code == 400
+    assert iam_client.post("/api/p2/auth/verify-email", json={"email": email, "otp": otp}).status_code == 429

@@ -234,8 +234,13 @@ async def verify_email_and_provision_org(
         raise HTTPException(status_code=429, detail="Maximum verification attempts exceeded")
 
     if hmac_digest(otp.strip()) != ev.otp_hash:
-        ev.attempts += 1
-        await db.flush()
+        # An HTTPException rolls back the request transaction. Persist failed attempts.
+        await db.execute(
+            update(EmailVerification)
+            .where(EmailVerification.id == ev.id, EmailVerification.verified_at.is_(None))
+            .values(attempts=EmailVerification.attempts + 1)
+        )
+        await db.commit()
         raise HTTPException(status_code=400, detail="Invalid verification code")
 
     # Atomic single-use claim to prevent concurrent verification race conditions

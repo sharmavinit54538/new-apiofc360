@@ -52,7 +52,8 @@ async def get_current_principal(
     request: Request,
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     x_api_key: str | None = Header(default=None, alias="X-API-Key"),
-    db: AsyncSession = Depends(db_session),
+    # Share the route transaction. A second transaction would block logout on last_activity_at.
+    db: AsyncSession = Depends(db_session, scope="function"),
 ) -> AuthenticatedPrincipal:
     # 1. API Key authentication path (separate from human session auth)
     if x_api_key and not credentials:

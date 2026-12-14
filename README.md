@@ -188,6 +188,44 @@ flowchart TB
 
 ## 6. Quick Start (Local Development)
 
+### Native Windows IAM server
+
+Run the following from the directory containing this README with a project virtual
+environment and a migrated Phase 2 database.
+
+```powershell
+.\scripts\start-local.ps1
+```
+
+The launcher reads the private .env in this directory.
+For direct Uvicorn startup, run the following from new-apiofc360 with the database
+already running and port 8102 free. Use .env in this directory. The parent
+directory's .env contains separate Compose settings. Uvicorn preserves environment
+variables already set in the shell, so prefer the launcher if a previous shell
+setting points to a different server.
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn payroll.api:app --host 127.0.0.1 --port 8102 --env-file .env --reload
+```
+
+Set P2_ENV to development
+and P2_DATABASE_URL to your dedicated postgresql+asyncpg URL. The hostname
+postgres is for Compose. A native server needs a reachable host and port.
+The launcher can restart an existing OFC360 PostgreSQL 17 cluster under
+%LOCALAPPDATA%\OFC360\pg17 on 127.0.0.1 port 55432. It never initializes a database.
+Check http://127.0.0.1:8102/health/ready before signing in.
+
+Open http://localhost:8080 and use the Vite proxy at /api/p2. Keep the same
+hostname throughout a session. P2_CORS_ORIGINS lists exact browser origins,
+including the port. Set P2_EMAIL_PROVIDER to local for development messages in
+%LOCALAPPDATA%\OFC360\outbox. These .eml files contain private codes and links.
+Keep them private and remove expired mail. The memory provider is for tests.
+
+In production, proxy /api/p2 to FastAPI or configure VITE_IAM_API_BASE at build
+time. Set explicit HTTPS origins, trusted hosts, signing and encryption secrets,
+and SMTP delivery. Use host-only Secure cookies with SameSite=Lax for a same-site
+deployment. Only use SameSite=None with HTTPS if cross-site cookies are required.
+
 ### Run Without Docker (Synthetic Demo & Unit Tests)
 ```powershell
 # Windows PowerShell
