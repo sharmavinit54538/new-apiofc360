@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import os
+import sys
 from dataclasses import dataclass, field
 from functools import lru_cache
+from pathlib import Path
 from urllib.parse import urlsplit
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives import serialization
@@ -83,7 +85,29 @@ def _dev_ephemeral_keys() -> tuple[str, str, str, str]:
     return priv_pem, pub_pem, fernet_key, hmac_secret
 
 
+def _load_local_dotenv() -> None:
+    if (
+        "pytest" in sys.modules
+        or os.environ.get("PYTEST_CURRENT_TEST")
+        or os.environ.get("P2_ENV", "").strip().lower() == "production"
+    ):
+        return
+    env_path = Path(__file__).resolve().parent.parent / ".env"
+    if not env_path.is_file():
+        return
+    for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        k = k.strip()
+        v = v.strip().strip('"').strip("'")
+        if k and k not in os.environ:
+            os.environ[k] = v
+
+
 def get_iam_settings() -> IAMSettings:
+    _load_local_dotenv()
     env = os.environ.get("P2_ENV", "development").strip().lower()
     is_prod = env == "production"
 

@@ -292,10 +292,14 @@ async def list_org_invitations(
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
 ):
-    stmt = select(UserInvitation).where(UserInvitation.tenant_id == p.tenant_id)
+    stmt = (
+        select(UserInvitation, Role.code)
+        .outerjoin(Role, Role.id == UserInvitation.role_id)
+        .where(UserInvitation.tenant_id == p.tenant_id)
+    )
     if status:
         stmt = stmt.where(UserInvitation.status == status)
-    rows = (await db.execute(stmt.order_by(UserInvitation.created_at.desc()).offset(offset).limit(limit))).scalars().all()
+    rows = (await db.execute(stmt.order_by(UserInvitation.created_at.desc()).offset(offset).limit(limit))).all()
     return {
         "items": [
             {
@@ -303,10 +307,11 @@ async def list_org_invitations(
                 "email": i.email,
                 "first_name": i.first_name,
                 "last_name": i.last_name,
+                "role_code": role_code or "",
                 "status": i.status,
                 "expires_at": i.expires_at.isoformat(),
             }
-            for i in rows
+            for i, role_code in rows
         ],
         "limit": limit,
         "offset": offset,
@@ -315,10 +320,11 @@ async def list_org_invitations(
 
 @router.post("/organization/invitations/{invitation_id}/resend")
 async def resend_org_invitation(invitation_id: str, p: Owner, db: DB):
+    clean_id = invitation_id.removeprefix("inv:")
     inv = (
         await db.execute(
             select(UserInvitation).where(
-                UserInvitation.id == invitation_id,
+                UserInvitation.id == clean_id,
                 UserInvitation.tenant_id == p.tenant_id,
             )
         )
@@ -328,7 +334,22 @@ async def resend_org_invitation(invitation_id: str, p: Owner, db: DB):
     raw_token = generate_opaque_token(32)
     inv.token_hash = hmac_digest(raw_token)
     inv.expires_at = datetime.now(timezone.utc) + timedelta(hours=168)
-    send_email(to=inv.email, subject="OFC360 — Invitation Reminder", body=f"Invitation token: {raw_token}")
+    org = (await db.execute(select(Organization).where(Organization.id == p.tenant_id))).scalar_one()
+    role = (await db.execute(select(Role).where(Role.id == inv.role_id))).scalar_one()
+    activation_url = f"{_frontend_url()}/auth/activate-account?token={raw_token}"
+    subj, text_body, html_body = render_invitation_email(
+        state="resent",
+        organization_name=org.name,
+        first_name=inv.first_name,
+        last_name=inv.last_name,
+        role_name=role.name,
+        login_email=inv.email,
+        invited_by_name=p.email or "Organization Administrator",
+        expires_at_str=inv.expires_at.strftime("%Y-%m-%d %H:%M UTC"),
+        activation_url=activation_url,
+        app_url=_frontend_url(),
+    )
+    send_email(to=inv.email, subject=subj, body=text_body, html_body=html_body)
     await record_audit(
         db, tenant_id=p.tenant_id, actor_id=p.user_id, action="organization.invitation.resent", target_resource=f"invitation:{inv.id}", result="success"
     )
@@ -337,10 +358,11 @@ async def resend_org_invitation(invitation_id: str, p: Owner, db: DB):
 
 @router.post("/organization/invitations/{invitation_id}/revoke")
 async def revoke_org_invitation(invitation_id: str, p: Owner, db: DB):
+    clean_id = invitation_id.removeprefix("inv:")
     inv = (
         await db.execute(
             select(UserInvitation).where(
-                UserInvitation.id == invitation_id,
+                UserInvitation.id == clean_id,
                 UserInvitation.tenant_id == p.tenant_id,
             )
         )
@@ -511,16 +533,20 @@ async def list_org_users(
 ):
     rows = (
         await db.execute(
-            select(User, OrganizationMembership)
+            select(User, OrganizationMembership, Role.code)
             .join(OrganizationMembership, OrganizationMembership.user_id == User.id)
+            .outerjoin(UserRole, (UserRole.user_id == User.id) & (UserRole.tenant_id == p.tenant_id))
+            .outerjoin(Role, Role.id == UserRole.role_id)
             .where(OrganizationMembership.tenant_id == p.tenant_id, User.deleted_at.is_(None))
             .offset(offset)
             .limit(limit)
         )
     ).all()
-    return {
-        "items": [
-            {
+    by_user: dict[str, dict[str, Any]] = {}
+    for u, m, role_code in rows:
+        entry = by_user.get(u.id)
+        if not entry:
+            entry = {
                 "id": u.id,
                 "email": u.email,
                 "full_name": u.full_name,
@@ -528,9 +554,17 @@ async def list_org_users(
                 "is_owner": m.is_owner,
                 "department": m.department,
                 "reporting_manager_id": m.reporting_manager_id,
+                "roles": [],
             }
-            for u, m in rows
-        ],
+            by_user[u.id] = entry
+        if role_code and role_code not in entry["roles"]:
+            entry["roles"].append(role_code)
+    items = [
+        {**v, "role_code": ", ".join(v["roles"]) if v["roles"] else ("ORG_OWNER" if v["is_owner"] else "")}
+        for v in by_user.values()
+    ]
+    return {
+        "items": items,
         "limit": limit,
         "offset": offset,
     }
